@@ -49,21 +49,31 @@ window.absensiExportMethods = {
       confirmButtonColor: "#2563eb",
       preConfirm: () => ({
         genderOption: document.getElementById("swal-export-gender").value,
-        selectedGroup: document.getElementById("swal-export-group")?.value ?? lockedGroupName,
+        selectedGroup:
+          document.getElementById("swal-export-group")?.value ?? lockedGroupName,
       }),
     });
   },
   async handleExportPdf() {
     if (!this.canExportPdf()) {
-      Swal.fire("Akses Ditolak", "Fitur Export PDF hanya dapat dilakukan oleh admin.", "error");
+      Swal.fire(
+        "Akses Ditolak",
+        "Fitur Export PDF hanya dapat dilakukan oleh admin.",
+        "error",
+      );
       return;
     }
 
     const lockedGroupName =
       this.currentUser.role === "admin_kelompok" ? this.currentUser.kelompok : "";
-    const scopedRecords = lockedGroupName
-      ? this.records.filter((record) => record.kelompok === lockedGroupName)
-      : this.records;
+    // const scopedRecords = lockedGroupName
+    //   ? this.records.filter((record) => record.kelompok === lockedGroupName)
+    //   : this.records;
+    const scopedRecords = this.records.filter(
+      (record) =>
+        (!lockedGroupName || record.kelompok === lockedGroupName) &&
+        this.isRecordInScope(record.kategori_usia),
+    );
 
     if (scopedRecords.length === 0) {
       Swal.fire("Data Kosong", "Tidak ada data absensi untuk diexport!", "info");
@@ -143,17 +153,17 @@ window.absensiExportMethods = {
             </div>
             ${
               materi.quran
-                ? `<div><b>Al-Qur'an:</b> <span class="capitalize">${this.materi.quran}</span></div>`
+                ? `<div><b>Al-Qur'an:</b> <span class="capitalize">${materi.quran}</span></div>`
                 : ""
             }
             ${
               materi.hadits
-                ? `<div><b>Al-Hadits:</b> <span class="capitalize">${this.materi.hadits}</span></div>`
+                ? `<div><b>Al-Hadits:</b> <span class="capitalize">${materi.hadits}</span></div>`
                 : ""
             }
             ${
               materi.nasehat
-                ? `<div><b>Nasehat Agama:</b> <span class="capitalize">${this.materi.nasehat}</span></div>`
+                ? `<div><b>Nasehat Agama:</b> <span class="capitalize">${materi.nasehat}</span></div>`
                 : ""
             }
           </div>

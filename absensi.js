@@ -27,10 +27,21 @@ function absensiApp() {
     admin_desa: "Admin Desa",
   };
   const MATERI_MANAGER_ROLES = ["admin", "admin_kelompok", "admin_desa", "admin_generus"];
+  const SCOPE_ALL = "all";
+  const SCOPE_GENERUS = "generus";
+  const VALID_SCOPES = [SCOPE_ALL, SCOPE_GENERUS];
+  const createEmptyUser = () => ({
+    email: "",
+    role: "",
+    displayName: "",
+    kelompok: "",
+    desa: "",
+    scope: SCOPE_ALL,
+  });
   const app = {
     // State & Auth
     isLoggedIn: false,
-    currentUser: { email: "", role: "", displayName: "", kelompok: "" },
+    currentUser: createEmptyUser(),
     loginInput: { email: "", password: "" },
     installPrompt: null,
     isAppInstalled: false,
@@ -139,22 +150,24 @@ function absensiApp() {
           this.isSupabaseConnected = true;
           this.authUserId = "";
           this.authSessionTask = null;
-          this.currentUser = { email: "", role: "", displayName: "", kelompok: "" };
+          this.currentUser = createEmptyUser();
           this.isLoggedIn = false;
           this.records = [];
           this.materi = { quran: "", hadits: "", nasehat: "" };
           this.kelompok = "Umum";
-          const { data } = this.supabaseClient.auth.onAuthStateChange((_event, session) => {
-            window.setTimeout(async () => {
-              try {
-                await this.handleAuthSession(session);
-              } catch (error) {
-                console.error("Supabase Auth State Error:", error);
-              } finally {
-                this.authInitialized = true;
-              }
-            }, 0);
-          });
+          const { data } = this.supabaseClient.auth.onAuthStateChange(
+            (_event, session) => {
+              window.setTimeout(async () => {
+                try {
+                  await this.handleAuthSession(session);
+                } catch (error) {
+                  console.error("Supabase Auth State Error:", error);
+                } finally {
+                  this.authInitialized = true;
+                }
+              }, 0);
+            },
+          );
           this.authSubscription = data.subscription;
         } catch (e) {
           console.error("Supabase Init Error:", e);
@@ -212,7 +225,7 @@ function absensiApp() {
           .select("*")
           .order("created_at", { ascending: true });
 
-        if (this.isGenerusAdmin()) query = query.not("kategori_usia", "is", null);
+        if (this.isGenerusScoped()) query = query.not("kategori_usia", "is", null);
 
         const { data: attData, error: attErr } = await query;
 
@@ -304,19 +317,29 @@ function absensiApp() {
     },
 
     getRoleBadge() {
-      return ROLE_LABELS[this.currentUser.role] || "";
+      const roleLabel = ROLE_LABELS[this.currentUser.role] || "";
+      const isGenerusKelompokAdmin = this.currentUser.scope === SCOPE_GENERUS;
+
+      return roleLabel && isGenerusKelompokAdmin ? `${roleLabel} (Generus)` : roleLabel;
     },
 
-    canUserModify(targetGender, targetGroup = this.currentUser.kelompok, kategoriUsia = null) {
+    canUserModify(
+      targetGender,
+      targetGroup = this.currentUser.kelompok,
+      kategoriUsia = null,
+    ) {
       const { role, kelompok } = this.currentUser;
 
       if (role === "admin") return true;
       if (this.isAttendanceOnlyRole(role)) return false;
       if (this.isDesaBoundRole(role)) {
         const isGroupInDesa = this.kelompokOptions.includes(targetGroup || this.kelompok);
-        return role === "admin_desa" ? isGroupInDesa : Boolean(kategoriUsia) && isGroupInDesa;
+        return role === "admin_desa"
+          ? isGroupInDesa
+          : Boolean(kategoriUsia) && isGroupInDesa;
       }
       if (!kelompok || targetGroup !== kelompok) return false;
+      if (!this.isRecordInScope(kategoriUsia)) return false;
       if (role === "admin_kelompok") return true;
       if (role === "admin_laki") return targetGender === "Laki-laki";
       if (role === "admin_perempuan") return targetGender === "Perempuan";
@@ -337,7 +360,9 @@ function absensiApp() {
 
     get stats() {
       const calc = (status = null) => {
-        const list = status ? this.records.filter((r) => r.status === status) : this.records;
+        const list = status
+          ? this.records.filter((r) => r.status === status)
+          : this.records;
         return {
           total: list.length,
           l: list.filter((r) => r.gender === "Laki-laki").length,
@@ -350,7 +375,8 @@ function absensiApp() {
       const thdr = calc("Tidak Hadir");
       const izn = calc("Izin");
       const skt = calc("Sakit");
-      const percentage = (count) => (tot.total ? Math.round((count / tot.total) * 100) : 0);
+      const percentage = (count) =>
+        tot.total ? Math.round((count / tot.total) * 100) : 0;
 
       return {
         total: tot.total,
@@ -404,7 +430,8 @@ function absensiApp() {
       const direction = this.statusSort === "asc" ? 1 : -1;
 
       return [...list].sort(
-        (a, b) => direction * (STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)),
+        (a, b) =>
+          direction * (STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)),
       );
     },
 
@@ -417,8 +444,23 @@ function absensiApp() {
       return VALID_ROLES.includes(role);
     },
 
-    isGenerusAdmin() {
-      return this.currentUser.role === "admin_generus";
+    isScopeAllowedForRole(role, scope) {
+      return scope === SCOPE_ALL || this.isGroupBoundRole(role);
+    },
+
+    isGenerusScoped() {
+      return (
+        this.currentUser.role === "admin_generus" ||
+        this.currentUser.scope === SCOPE_GENERUS
+      );
+    },
+
+    isRecordInScope(kategoriUsia) {
+      return !this.isGenerusScoped() || Boolean(kategoriUsia);
+    },
+
+    isValidScope(scope) {
+      return VALID_SCOPES.includes(scope);
     },
 
     isAttendanceOnlyRole(role = this.currentUser.role) {
@@ -438,7 +480,11 @@ function absensiApp() {
       return !locked || locked === gender;
     },
 
-    canSetStatus(targetGender, targetGroup = this.currentUser.kelompok, kategoriUsia = null) {
+    canSetStatus(
+      targetGender,
+      targetGroup = this.currentUser.kelompok,
+      kategoriUsia = null,
+    ) {
       if (!this.isAttendanceOnlyRole()) {
         return this.canUserModify(targetGender, targetGroup, kategoriUsia);
       }
@@ -446,7 +492,9 @@ function absensiApp() {
       const { kelompok } = this.currentUser;
 
       return (
-        Boolean(kelompok) && targetGroup === kelompok && this.getLockedGender() === targetGender
+        Boolean(kelompok) &&
+        targetGroup === kelompok &&
+        this.getLockedGender() === targetGender
       );
     },
 
@@ -455,7 +503,7 @@ function absensiApp() {
     },
 
     createEmptyUser() {
-      return { email: "", role: "", displayName: "", kelompok: "", desa: "" };
+      return createEmptyUser();
     },
 
     async loadDesaKelompok() {

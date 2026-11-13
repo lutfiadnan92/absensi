@@ -6,7 +6,7 @@ window.absensiCrudMethods = {
 
     const kategoriUsia = this.canSetUsia() ? this.formSingle.kategori_usia || null : null;
 
-    if (this.isGenerusAdmin() && !kategoriUsia) {
+    if (this.isGenerusScoped() && !kategoriUsia) {
       Swal.fire("Kategori usia wajib diisi", "Pilih kategori usia generus.", "warning");
       return;
     }
@@ -25,7 +25,11 @@ window.absensiCrudMethods = {
     const group = this.getCurrentGroup();
 
     if (!group) {
-      Swal.fire("Kelompok wajib diisi", "Isi kelompok sebelum menyimpan data.", "warning");
+      Swal.fire(
+        "Kelompok wajib diisi",
+        "Isi kelompok sebelum menyimpan data.",
+        "warning",
+      );
       return;
     }
 
@@ -62,7 +66,9 @@ window.absensiCrudMethods = {
       if (error) return this.showSupabaseError(error);
 
       if (!data?.length)
-        return this.showSupabaseError(new Error("Supabase tidak mengembalikan data absensi."));
+        return this.showSupabaseError(
+          new Error("Supabase tidak mengembalikan data absensi."),
+        );
 
       this.records.push(data[0]);
     } else {
@@ -150,8 +156,12 @@ window.absensiCrudMethods = {
   async saveBulkAttendance() {
     if (this.bulkItems.length === 0) return;
 
-    if (this.isGenerusAdmin() && this.bulkItems.some((i) => !i.kategori_usia)) {
-      Swal.fire("Kategori usia wajib diisi", "Lengkapi kategori usia semua nama.", "warning");
+    if (this.isGenerusScoped() && this.bulkItems.some((i) => !i.kategori_usia)) {
+      Swal.fire(
+        "Kategori usia wajib diisi",
+        "Lengkapi kategori usia semua nama.",
+        "warning",
+      );
       return;
     }
 
@@ -172,7 +182,11 @@ window.absensiCrudMethods = {
     const group = this.getCurrentGroup();
 
     if (!group) {
-      Swal.fire("Kelompok wajib diisi", "Isi kelompok sebelum menyimpan data.", "warning");
+      Swal.fire(
+        "Kelompok wajib diisi",
+        "Isi kelompok sebelum menyimpan data.",
+        "warning",
+      );
       return;
     }
 
@@ -209,7 +223,9 @@ window.absensiCrudMethods = {
       if (error) return this.showSupabaseError(error);
 
       if (!data)
-        return this.showSupabaseError(new Error("Supabase tidak mengembalikan data absensi."));
+        return this.showSupabaseError(
+          new Error("Supabase tidak mengembalikan data absensi."),
+        );
 
       this.records.push(...data);
     } else {
@@ -234,14 +250,22 @@ window.absensiCrudMethods = {
   },
   async saveMateri() {
     if (!this.canManageMateri()) {
-      Swal.fire("Akses Ditolak", "Anda tidak memiliki izin untuk menyimpan materi.", "error");
+      Swal.fire(
+        "Akses Ditolak",
+        "Anda tidak memiliki izin untuk menyimpan materi.",
+        "error",
+      );
       return;
     }
 
     const group = this.getCurrentGroup();
 
     if (!group) {
-      Swal.fire("Kelompok wajib diisi", "Isi kelompok sebelum menyimpan materi.", "warning");
+      Swal.fire(
+        "Kelompok wajib diisi",
+        "Isi kelompok sebelum menyimpan materi.",
+        "warning",
+      );
       return;
     }
 
@@ -274,7 +298,11 @@ window.absensiCrudMethods = {
   },
   async editRecord(record) {
     if (!this.canUserModify(record.gender, record.kelompok, record.kategori_usia)) {
-      Swal.fire("Akses Ditolak", `Anda tidak diizinkan mengubah data ${record.gender}!`, "error");
+      Swal.fire(
+        "Akses Ditolak",
+        `Anda tidak diizinkan mengubah data ${record.gender}!`,
+        "error",
+      );
       return;
     }
 
@@ -313,7 +341,7 @@ window.absensiCrudMethods = {
               ? `<div class="text-left mb-2">
                   <label class="block font-semibold text-gray-700 mb-1">Kategori Usia</label>
                   <select id="swal-edit-usia" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all bg-white">
-                    ${this.isGenerusAdmin() ? "" : `<option value="">Bukan generus</option>`}
+                    ${this.isGenerusScoped() ? "" : `<option value="">Bukan generus</option>`}
                     ${this.usiaOptions
                       .map(
                         (u) =>
@@ -330,7 +358,9 @@ window.absensiCrudMethods = {
       cancelButtonText: "Batal",
       confirmButtonColor: "#2563eb",
       preConfirm: () => {
-        const newName = this.capitalize(document.getElementById("swal-edit-name").value.trim());
+        const newName = this.capitalize(
+          document.getElementById("swal-edit-name").value.trim(),
+        );
         const newGender = document.getElementById("swal-edit-gender").value;
         const newStatus = document.getElementById("swal-edit-status").value;
         const newUsia = this.canSetUsia()
@@ -342,7 +372,7 @@ window.absensiCrudMethods = {
           return false;
         }
 
-        if (this.isGenerusAdmin() && !newUsia) {
+        if (this.isGenerusScoped() && !newUsia) {
           Swal.showValidationMessage("Kategori usia wajib diisi");
           return false;
         }
@@ -362,7 +392,9 @@ window.absensiCrudMethods = {
         );
 
         if (duplicate) {
-          Swal.showValidationMessage(`Nama "${newName}" sudah terdaftar dalam kelompok ini.`);
+          Swal.showValidationMessage(
+            `Nama "${newName}" sudah terdaftar dalam kelompok ini.`,
+          );
           return false;
         }
 
@@ -395,7 +427,9 @@ window.absensiCrudMethods = {
 
       if (error) return this.showSupabaseError(error);
       if (!data?.length) {
-        return this.showSupabaseError(new Error("Data tidak dapat diubah oleh role akun ini."));
+        return this.showSupabaseError(
+          new Error("Data tidak dapat diubah oleh role akun ini."),
+        );
       }
     }
 
@@ -410,7 +444,11 @@ window.absensiCrudMethods = {
   },
   async deleteRecord(record) {
     if (!this.canUserModify(record.gender, record.kelompok, record.kategori_usia)) {
-      Swal.fire("Akses Ditolak", `Anda tidak diizinkan menghapus data ${record.gender}!`, "error");
+      Swal.fire(
+        "Akses Ditolak",
+        `Anda tidak diizinkan menghapus data ${record.gender}!`,
+        "error",
+      );
 
       return;
     }
@@ -465,7 +503,8 @@ window.absensiCrudMethods = {
   },
   isAllSelected() {
     return (
-      this.filteredRecords.length > 0 && this.selectedIds.length === this.filteredRecords.length
+      this.filteredRecords.length > 0 &&
+      this.selectedIds.length === this.filteredRecords.length
     );
   },
   async applyTableBulkStatus() {
@@ -492,7 +531,9 @@ window.absensiCrudMethods = {
 
         if (error) return this.showSupabaseError(error);
         if (!data?.length) {
-          return this.showSupabaseError(new Error("Sebagian status tidak dapat diubah oleh role akun ini."));
+          return this.showSupabaseError(
+            new Error("Sebagian status tidak dapat diubah oleh role akun ini."),
+          );
         }
       }
 
@@ -624,7 +665,8 @@ window.absensiCrudMethods = {
     }
 
     const targets = this.records.filter(
-      (r) => r.kelompok === group && this.canUserModify(r.gender, r.kelompok, r.kategori_usia),
+      (r) =>
+        r.kelompok === group && this.canUserModify(r.gender, r.kelompok, r.kategori_usia),
     );
 
     if (targets.length === 0) {
@@ -654,12 +696,15 @@ window.absensiCrudMethods = {
         didOpen: () => Swal.showLoading(),
       });
 
-      const { data: affected, error } = await this.supabaseClient.rpc("reset_attendance_status", {
-        p_kelompok: group,
-        p_date: this.selectedDate,
-        p_jenis_sambung: this.jenisSambung,
-        p_ids: targets.map((r) => r.id),
-      });
+      const { data: affected, error } = await this.supabaseClient.rpc(
+        "reset_attendance_status",
+        {
+          p_kelompok: group,
+          p_date: this.selectedDate,
+          p_jenis_sambung: this.jenisSambung,
+          p_ids: targets.map((r) => r.id),
+        },
+      );
 
       if (error) return this.showSupabaseError(error);
 
@@ -691,6 +736,7 @@ window.absensiCrudMethods = {
         source: r.source,
         reset_by: this.currentUser.email,
         reset_at: resetAt,
+        kategori_usia: r.kategori_usia ?? null
       });
       r.status = "Tidak Hadir";
       r.time = "-";
@@ -716,7 +762,11 @@ window.absensiCrudMethods = {
   },
   async setRecordStatus(record, status) {
     if (!this.canSetStatus(record.gender, record.kelompok, record.kategori_usia)) {
-      Swal.fire("Akses Ditolak", "Anda tidak diizinkan mengubah kehadiran data ini!", "error");
+      Swal.fire(
+        "Akses Ditolak",
+        "Anda tidak diizinkan mengubah kehadiran data ini!",
+        "error",
+      );
       return;
     }
 
@@ -733,7 +783,9 @@ window.absensiCrudMethods = {
 
       if (error) return this.showSupabaseError(error);
       if (!data?.length) {
-        return this.showSupabaseError(new Error("Status tidak dapat diubah oleh role akun ini."));
+        return this.showSupabaseError(
+          new Error("Status tidak dapat diubah oleh role akun ini."),
+        );
       }
     }
 
