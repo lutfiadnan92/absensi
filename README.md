@@ -12,27 +12,19 @@ Aplikasi berbasis web sederhana untuk mencatat kehadiran secara cepat dan mudah,
 - **Manajemen Data:** Fitur untuk menghapus baris data tertentu atau menghapus seluruh data sekaligus.
 - **Responsif:** Tampilan user interface yang modern dan menyesuaikan dengan layar perangkat (PC/Mobile).
 
-## 🛠️ Teknologi yang Digunakan
+## Teknologi yang Digunakan
 
-Aplikasi ini dibangun dalam satu file utuh (Single-File App) menggunakan:
-- **HTML5:** Sebagai kerangka struktur halaman.
-- **Tailwind CSS (via CDN):** Untuk styling dan layout yang responsif dan modern.
-- **Vanilla JavaScript:** Untuk logika aplikasi (menambah, menghapus, menampilkan data).
-- **html2pdf.js (via CDN):** Library pihak ketiga untuk mengkonversi template HTML khusus menjadi file PDF.
-- **Google Fonts (Inter):** Menggunakan jenis huruf yang bersih dan modern.
+Aplikasi ini menggunakan HTML5, vanilla JavaScript, Alpine.js, Tailwind CSS yang di-compile lokal, Supabase JS, SweetAlert2, dan html2pdf.js. Vendor browser disimpan di folder `vendors`.
 
-## 🚀 Cara Penggunaan
+## Build dan Jalankan
 
-1. **Unduh File:** Simpan atau salin keseluruhan kode menjadi sebuah file dengan ekstensi `.html` (contoh: `absensi.html`).
-2. **Jalankan Aplikasi:** Klik ganda (double-click) file `absensi.html` tersebut. File akan terbuka secara otomatis di browser bawaan Anda (Google Chrome, Firefox, Edge, atau Safari). *Pastikan perangkat Anda terhubung ke internet karena aplikasi ini memuat Tailwind CSS dan html2pdf dari CDN.*
-3. **Persiapkan Judul:** Isi kolom **"Jenis Sambung"** di bagian atas jika Anda ingin mengatur judul khusus untuk laporan PDF Anda nanti.
-4. **Catat Kehadiran:**
-   - Masukkan **Nama Lengkap**.
-   - Pilih **Status** dari menu *dropdown*.
-   - Klik tombol **Simpan**. Data akan muncul di tabel bawah.
-5. **Cetak Laporan:** Klik tombol **"Export PDF"** berwarna putih di sudut kanan atas (header). Aplikasi akan mengunduh file `.pdf` yang berisi tabel laporan rapi yang siap diprint.
+1. Install dependencies dengan `pnpm install`.
+2. Salin `.env.example` menjadi `.env` dan isi `SUPABASE_URL` serta `SUPABASE_ANON_KEY` jika menggunakan Supabase.
+3. Jalankan `pnpm build` untuk membuat aset produksi di `vendors`.
+4. Jalankan development server dengan `pnpm dev`.
+5. Deploy static files termasuk hasil build di `vendors`. File `.env` dan `node_modules` tidak perlu di-deploy; `vendors/config.js` di-generate saat build.
 
-## ⚠️ Catatan Penting
+## Catatan Penting
 
 - **Penyimpanan Sementara:** Aplikasi ini menggunakan memori sementara (state) pada browser. Artinya, **jika Anda merefresh (F5) atau menutup tab halaman, semua data absensi yang belum di-export akan hilang.** Pastikan untuk selalu melakukan "Export PDF" jika pendataan sudah selesai.
 - Laporan PDF dirancang dengan layout khusus yang terpisah dari tampilan web agar hasil cetakan tetap bersih (tanpa tombol aksi, warna latar yang tidak perlu, atau form input).

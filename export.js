@@ -17,14 +17,14 @@ window.absensiExportMethods = {
     const groupOptionsHtml = this.kelompokOptions
       .map(
         (group) =>
-          `<option value="${group}" ${group === this.kelompok ? "selected" : ""}>${group}</option>`,
+          `<option value="${this.escapeHtml(group)}" ${group === this.kelompok ? "selected" : ""}>${this.escapeHtml(group)}</option>`,
       )
       .join("");
     const groupFieldHtml = this.isDesaBoundRole()
       ? `<div class="text-left mb-3">
          <label for="swal-export-group" class="block font-semibold text-gray-700 mb-1">Kelompok</label>
          <select id="swal-export-group" class="${selectClass}">
-           <option value="">Semua Kelompok Desa ${this.currentUser.desa}</option>
+           <option value="">Semua Kelompok Desa ${this.escapeHtml(this.currentUser.desa)}</option>
            ${groupOptionsHtml}
          </select>
        </div>`
@@ -66,9 +66,6 @@ window.absensiExportMethods = {
 
     const lockedGroupName =
       this.currentUser.role === "admin_kelompok" ? this.currentUser.kelompok : "";
-    // const scopedRecords = lockedGroupName
-    //   ? this.records.filter((record) => record.kelompok === lockedGroupName)
-    //   : this.records;
     const scopedRecords = this.records.filter(
       (record) =>
         (!lockedGroupName || record.kelompok === lockedGroupName) &&
@@ -89,7 +86,6 @@ window.absensiExportMethods = {
       : scopedRecords;
     const reportGroupLabel =
       selectedGroup || (this.isDesaBoundRole() ? `Desa ${this.currentUser.desa}` : "");
-    // Materi yang dimuat hanya milik kelompok di header; jangan dipasang di laporan kelompok lain.
     const reportMateri =
       this.isDesaBoundRole() && selectedGroup !== this.kelompok ? null : this.materi;
 
@@ -153,17 +149,17 @@ window.absensiExportMethods = {
             </div>
             ${
               materi.quran
-                ? `<div><b>Al-Qur'an:</b> <span class="capitalize">${materi.quran}</span></div>`
+                ? `<div><b>Al-Qur'an:</b> <span class="capitalize">${this.escapeHtml(materi.quran)}</span></div>`
                 : ""
             }
             ${
               materi.hadits
-                ? `<div><b>Al-Hadits:</b> <span class="capitalize">${materi.hadits}</span></div>`
+                ? `<div><b>Al-Hadits:</b> <span class="capitalize">${this.escapeHtml(materi.hadits)}</span></div>`
                 : ""
             }
             ${
               materi.nasehat
-                ? `<div><b>Nasehat Agama:</b> <span class="capitalize">${materi.nasehat}</span></div>`
+                ? `<div><b>Nasehat Agama:</b> <span class="capitalize">${this.escapeHtml(materi.nasehat)}</span></div>`
                 : ""
             }
           </div>
@@ -175,11 +171,11 @@ window.absensiExportMethods = {
         (r, i) => `
             <tr style="page-break-inside: avoid;">
               <td style="border: 1px solid #000; padding: 6px; text-align: center;">${i + 1}</td>
-              <td style="border: 1px solid #000; padding: 6px;">${r.name}</td>
-              <td style="border: 1px solid #000; padding: 6px;">${r.kelompok}</td>
-              <td style="border: 1px solid #000; padding: 6px; text-align: center;">${r.gender}</td>
-              <td style="border: 1px solid #000; padding: 6px; text-align: center;">${r.status}</td>
-              <td style="border: 1px solid #000; padding: 6px; text-align: center;">${r.time}</td>
+              <td style="border: 1px solid #000; padding: 6px;">${this.escapeHtml(r.name)}</td>
+              <td style="border: 1px solid #000; padding: 6px;">${this.escapeHtml(r.kelompok)}</td>
+              <td style="border: 1px solid #000; padding: 6px; text-align: center;">${this.escapeHtml(r.gender)}</td>
+              <td style="border: 1px solid #000; padding: 6px; text-align: center;">${this.escapeHtml(r.status)}</td>
+              <td style="border: 1px solid #000; padding: 6px; text-align: center;">${this.escapeHtml(r.time)}</td>
             </tr>
         `,
       )
@@ -188,15 +184,15 @@ window.absensiExportMethods = {
     const pdfHtml = `
         <div style="font-family: Arial, sans-serif; padding: 20px; color: #000;">
           <h2 style="text-align: center; margin-bottom: 4px; text-transform: uppercase;">
-            ABSENSI ${this.jenisSambung.toUpperCase()} (${categoryName.toUpperCase()})
+            ABSENSI ${this.escapeHtml(this.jenisSambung.toUpperCase())} (${this.escapeHtml(categoryName.toUpperCase())})
           </h2>
           ${
             groupName
-              ? `<p style="text-align: center; margin-top: 0; font-size: 12px; color: #555;">${groupName}</p>`
+              ? `<p style="text-align: center; margin-top: 0; font-size: 12px; color: #555;">${this.escapeHtml(groupName)}</p>`
               : ""
           }
           <p style="text-align: center; margin-top: 0; font-size: 12px; color: #555;">
-            ${this.currentDateDisplay}
+            ${this.escapeHtml(this.currentDateDisplay)}
           </p>
           ${materiHtml}
           <div

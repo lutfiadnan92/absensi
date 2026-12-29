@@ -5,14 +5,14 @@ document.addEventListener("alpine:init", () => {
     showPassword: false,
     async init() {
       try {
-        const response = await fetch("./login-component.html");
+        const response = await fetch("./login-component.txt");
 
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
 
         const template = await response.text();
-        this.template = template
+        this.template = template;
       } catch (error) {
         console.error("Login component failed to load:", error);
         this.loadError = "Form login tidak dapat dimuat. Silakan muat ulang halaman.";

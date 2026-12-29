@@ -1,4 +1,5 @@
 function absensiApp() {
+  const runtimeConfig = window.__ABSSENSI_CONFIG__ || {};
   const STATUS_ORDER = ["Hadir", "Izin", "Sakit", "Tidak Hadir"];
   const USIA_OPTIONS = ["GP", "3M"];
   const ATTENDANCE_ONLY_ROLES = ["petugas_laki", "petugas_perempuan"];
@@ -26,7 +27,12 @@ function absensiApp() {
     petugas_perempuan: "Petugas Absensi Perempuan",
     admin_desa: "Admin Desa",
   };
-  const MATERI_MANAGER_ROLES = ["admin", "admin_kelompok", "admin_desa", "admin_generus"];
+  const MATERI_MANAGER_ROLES = [
+    "admin",
+    "admin_kelompok",
+    "admin_desa",
+    "admin_generus",
+  ];
   const SCOPE_ALL = "all";
   const SCOPE_GENERUS = "generus";
   const VALID_SCOPES = [SCOPE_ALL, SCOPE_GENERUS];
@@ -39,7 +45,6 @@ function absensiApp() {
     scope: SCOPE_ALL,
   });
   const app = {
-    // State & Auth
     isLoggedIn: false,
     currentUser: createEmptyUser(),
     loginInput: { email: "", password: "" },
@@ -52,30 +57,43 @@ function absensiApp() {
     authSubscription: null,
     authInitialized: false,
 
-    // Supabase Connection
     supabaseClient: null,
     isSupabaseConnected: true,
     showConfigModal: false,
-    configSupabaseUrl: "https://aoqdzjrteslhxqfjcyym.supabase.co",
+    configSupabaseUrl:
+      runtimeConfig.supabaseUrl ||
+      localStorage.getItem("supabase_url") ||
+      "",
     configSupabaseKey:
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFvcWR6anJ0ZXNsaHhxZmpjeXltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3NTYwNDQsImV4cCI6MjEwNjMzMjA0NH0.hnl4rsNX35ijibPylFjDYruSKAkekK9RZLa4f7FZmc8",
+      runtimeConfig.supabaseAnonKey ||
+      localStorage.getItem("supabase_key") ||
+      "",
 
-    // Data Models
     records: [],
     materi: { quran: "", hadits: "", nasehat: "" },
     jenisSambung: "Pengajian Rutin",
     selectedDate: new Date().toLocaleDateString("sv-SE"),
     isLoadingAttendance: false,
 
-    // Tab & Filter States
-    activeTab: "single", // 'single', 'bulk', 'materi'
-    genderFilter: "all", // 'all', 'Laki-laki', 'Perempuan'
+    activeTab: "single",
+    genderFilter: "all",
+    statusFilter: "all",
+    searchQuery: "",
     selectedIds: [],
     bulkTableStatus: "",
-    groupFilter: "", // "" = semua kelompok
+    groupFilter: "",
+    showInputModal: false,
+    showSessionModal: false,
+    showMoreMenu: false,
+    showRoleInfo: false,
+    showMateriPreview: false,
 
-    // Form Inputs
-    formSingle: { name: "", gender: "Laki-laki", status: "Hadir", kategori_usia: "" },
+    formSingle: {
+      name: "",
+      gender: "Laki-laki",
+      status: "Hadir",
+      kategori_usia: "",
+    },
     bulkText: "",
     bulkItems: [],
     statusSort: "none",
@@ -198,6 +216,7 @@ function absensiApp() {
     },
 
     loadLocalFallback() {
+      this.authInitialized = true;
       try {
         const saved = localStorage.getItem("attendance_records_v3");
         if (saved) this.records = JSON.parse(saved);
@@ -210,7 +229,10 @@ function absensiApp() {
 
     saveLocalFallback() {
       if (this.isSupabaseConnected) return;
-      localStorage.setItem("attendance_records_v3", JSON.stringify(this.records));
+      localStorage.setItem(
+        "attendance_records_v3",
+        JSON.stringify(this.records),
+      );
       localStorage.setItem("materi_v3", JSON.stringify(this.materi));
     },
 
@@ -219,23 +241,25 @@ function absensiApp() {
 
       this.isLoadingAttendance = true;
       try {
-        // 1. Fetch Attendance Records
         let query = this.supabaseClient
           .from("attendance")
           .select("*")
           .order("created_at", { ascending: true });
 
-        if (this.isGenerusScoped()) query = query.not("kategori_usia", "is", null);
+        if (this.isGenerusScoped())
+          query = query.not("kategori_usia", "is", null);
 
         const { data: attData, error: attErr } = await query;
 
         if (attErr) throw attErr;
         if (attData) {
           this.records = attData;
-          localStorage.setItem("attendance_records_v3", JSON.stringify(attData));
+          localStorage.setItem(
+            "attendance_records_v3",
+            JSON.stringify(attData),
+          );
         }
 
-        // 2. Fetch Materi
         if (!this.isAttendanceOnlyRole()) await this.loadGroupMateri();
       } catch (e) {
         console.error("Supabase data fetch error:", e);
@@ -245,12 +269,12 @@ function absensiApp() {
       }
     },
 
-    // Supabase Helpers
     showSupabaseError(error) {
       Swal.fire({
         icon: "error",
         title: "Operasi Supabase gagal",
-        text: error?.message || "Terjadi kesalahan saat mengakses data Supabase.",
+        text:
+          error?.message || "Terjadi kesalahan saat mengakses data Supabase.",
         confirmButtonColor: "#2563eb",
       });
     },
@@ -274,7 +298,9 @@ function absensiApp() {
     },
 
     getCurrentGroup() {
-      return this.isGroupBoundRole() ? this.currentUser.kelompok : this.kelompok.trim();
+      return this.isGroupBoundRole()
+        ? this.currentUser.kelompok
+        : this.kelompok.trim();
     },
 
     async loadGroupMateri() {
@@ -320,7 +346,9 @@ function absensiApp() {
       const roleLabel = ROLE_LABELS[this.currentUser.role] || "";
       const isGenerusKelompokAdmin = this.currentUser.scope === SCOPE_GENERUS;
 
-      return roleLabel && isGenerusKelompokAdmin ? `${roleLabel} (Generus)` : roleLabel;
+      return roleLabel && isGenerusKelompokAdmin
+        ? `${roleLabel} (Generus)`
+        : roleLabel;
     },
 
     canUserModify(
@@ -333,7 +361,9 @@ function absensiApp() {
       if (role === "admin") return true;
       if (this.isAttendanceOnlyRole(role)) return false;
       if (this.isDesaBoundRole(role)) {
-        const isGroupInDesa = this.kelompokOptions.includes(targetGroup || this.kelompok);
+        const isGroupInDesa = this.kelompokOptions.includes(
+          targetGroup || this.kelompok,
+        );
         return role === "admin_desa"
           ? isGroupInDesa
           : Boolean(kategoriUsia) && isGroupInDesa;
@@ -349,20 +379,30 @@ function absensiApp() {
 
     get filteredRecords() {
       const gender = this.getLockedGender() || this.genderFilter;
-      const recordsByGender =
-        gender === "all" ? this.records : this.records.filter((r) => r.gender === gender);
-      const recordsByGroup = this.groupFilter
-        ? recordsByGender.filter((r) => r.kelompok === this.groupFilter)
-        : recordsByGender;
+      const query = this.searchQuery.trim().toLowerCase();
 
-      return this.sortByStatus(recordsByGroup);
+      const filtered = this.records.filter((r) => {
+        if (gender !== "all" && r.gender !== gender) return false;
+        if (this.groupFilter && r.kelompok !== this.groupFilter) return false;
+        if (this.statusFilter !== "all" && r.status !== this.statusFilter)
+          return false;
+        if (query && !r.name.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      return this.sortByStatus(filtered);
     },
 
     get stats() {
+      const gender = this.getLockedGender() || this.genderFilter;
+      const base = this.records.filter((r) => {
+        if (gender !== "all" && r.gender !== gender) return false;
+        if (this.groupFilter && r.kelompok !== this.groupFilter) return false;
+        return true;
+      });
+
       const calc = (status = null) => {
-        const list = status
-          ? this.records.filter((r) => r.status === status)
-          : this.records;
+        const list = status ? base.filter((r) => r.status === status) : base;
         return {
           total: list.length,
           l: list.filter((r) => r.gender === "Laki-laki").length,
@@ -401,6 +441,46 @@ function absensiApp() {
       };
     },
 
+    setStatusFilter(status) {
+      this.statusFilter =
+        this.statusFilter === status && status !== "all" ? "all" : status;
+      this.selectedIds = [];
+    },
+
+    resetFilters() {
+      this.searchQuery = "";
+      this.statusFilter = "all";
+      this.genderFilter = this.getLockedGender() || "all";
+      this.groupFilter = "";
+      this.selectedIds = [];
+    },
+
+    openInputModal(tab = "single") {
+      this.activeTab = tab;
+      this.showInputModal = true;
+      this.showMoreMenu = false;
+    },
+
+    closeInputModal() {
+      this.showInputModal = false;
+    },
+
+    getStatusPillClass(currentStatus, targetStatus) {
+      const isActive = currentStatus === targetStatus;
+      if (!isActive) {
+        return "bg-white text-slate-600 hover:bg-slate-50 border-slate-200";
+      }
+      if (targetStatus === "Hadir")
+        return "bg-emerald-600 text-white border-emerald-600";
+      if (targetStatus === "Tidak Hadir")
+        return "bg-rose-600 text-white border-rose-600";
+      if (targetStatus === "Izin")
+        return "bg-amber-500 text-white border-amber-500";
+      if (targetStatus === "Sakit")
+        return "bg-purple-600 text-white border-purple-600";
+      return "bg-slate-700 text-white border-slate-700";
+    },
+
     getStatusBadgeClass(status) {
       if (status === "Hadir") return "bg-green-100 text-green-800";
       if (status === "Tidak Hadir") return "bg-red-100 text-red-800";
@@ -413,15 +493,28 @@ function absensiApp() {
       return str.toLowerCase().replace(/\b\w/g, (l) => l.toUpperCase());
     },
 
+    escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[char]);
+    },
+
     get currentDateDisplay() {
       if (!this.selectedDate) return "-";
 
-      return new Date(`${this.selectedDate}T00:00:00`).toLocaleDateString("id-ID", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
+      return new Date(`${this.selectedDate}T00:00:00`).toLocaleDateString(
+        "id-ID",
+        {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        },
+      );
     },
 
     sortByStatus(list) {
@@ -431,7 +524,8 @@ function absensiApp() {
 
       return [...list].sort(
         (a, b) =>
-          direction * (STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)),
+          direction *
+          (STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)),
       );
     },
 

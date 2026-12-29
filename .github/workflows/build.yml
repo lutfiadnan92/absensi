@@ -1,0 +1,57 @@
+name: Build Production
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.18.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build production
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "SUPABASE_URL and SUPABASE_ANON_KEY repository secrets are required" >&2
+            exit 1
+          fi
+          pnpm build
+
+      - name: Prepare production artifact
+        run: |
+          rm -rf dist
+          mkdir -p dist
+          cp index.html manifest.json style.css absensi.js crud.js export.js login.js login-component.js login-component.txt sw.js dist/
+          cp -R vendors icon dist/
+
+      - name: Upload production artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: absensi-production
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
