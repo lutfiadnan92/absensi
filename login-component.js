@@ -15,7 +15,8 @@ document.addEventListener("alpine:init", () => {
         this.template = template;
       } catch (error) {
         console.error("Login component failed to load:", error);
-        this.loadError = "Form login tidak dapat dimuat. Silakan muat ulang halaman.";
+        this.loadError =
+          "Form login tidak dapat dimuat. Silakan muat ulang halaman.";
       }
     },
   }));
