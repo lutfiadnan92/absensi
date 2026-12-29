@@ -31,7 +31,9 @@ window.absensiExportMethods = {
       : "";
 
     return Swal.fire({
-      title: lockedGroupName ? `Export PDF ${lockedGroupName}` : "Export PDF Laporan",
+      title: lockedGroupName
+        ? `Export PDF ${lockedGroupName}`
+        : "Export PDF Laporan",
       icon: "question",
       html: `
       ${groupFieldHtml}
@@ -50,7 +52,8 @@ window.absensiExportMethods = {
       preConfirm: () => ({
         genderOption: document.getElementById("swal-export-gender").value,
         selectedGroup:
-          document.getElementById("swal-export-group")?.value ?? lockedGroupName,
+          document.getElementById("swal-export-group")?.value ??
+          lockedGroupName,
       }),
     });
   },
@@ -65,7 +68,9 @@ window.absensiExportMethods = {
     }
 
     const lockedGroupName =
-      this.currentUser.role === "admin_kelompok" ? this.currentUser.kelompok : "";
+      this.currentUser.role === "admin_kelompok"
+        ? this.currentUser.kelompok
+        : "";
     const scopedRecords = this.records.filter(
       (record) =>
         (!lockedGroupName || record.kelompok === lockedGroupName) &&
@@ -73,7 +78,11 @@ window.absensiExportMethods = {
     );
 
     if (scopedRecords.length === 0) {
-      Swal.fire("Data Kosong", "Tidak ada data absensi untuk diexport!", "info");
+      Swal.fire(
+        "Data Kosong",
+        "Tidak ada data absensi untuk diexport!",
+        "info",
+      );
       return;
     }
 
@@ -85,9 +94,12 @@ window.absensiExportMethods = {
       ? scopedRecords.filter((record) => record.kelompok === selectedGroup)
       : scopedRecords;
     const reportGroupLabel =
-      selectedGroup || (this.isDesaBoundRole() ? `Desa ${this.currentUser.desa}` : "");
+      selectedGroup ||
+      (this.isDesaBoundRole() ? `Desa ${this.currentUser.desa}` : "");
     const reportMateri =
-      this.isDesaBoundRole() && selectedGroup !== this.kelompok ? null : this.materi;
+      this.isDesaBoundRole() && selectedGroup !== this.kelompok
+        ? null
+        : this.materi;
 
     const exportJobs = this.getPdfExportJobs(genderOption);
     const shouldShowProgress = exportJobs.length > 1;
@@ -108,7 +120,12 @@ window.absensiExportMethods = {
           ? exportRecords.filter((record) => record.gender === gender)
           : exportRecords;
         exportedCount += Number(
-          await this.renderPdf(dataset, categoryName, reportGroupLabel, reportMateri),
+          await this.renderPdf(
+            dataset,
+            categoryName,
+            reportGroupLabel,
+            reportMateri,
+          ),
         );
       }
     } finally {
@@ -126,7 +143,11 @@ window.absensiExportMethods = {
   },
   async renderPdf(dataset, categoryName, groupName = "", materi = this.materi) {
     if (dataset.length === 0) {
-      Swal.fire("Data Kosong", `Tidak ada data untuk kategori ${categoryName}`, "info");
+      Swal.fire(
+        "Data Kosong",
+        `Tidak ada data untuk kategori ${categoryName}`,
+        "info",
+      );
       return false;
     }
 

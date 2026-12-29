@@ -28,6 +28,8 @@ Aplikasi ini menggunakan HTML5, vanilla JavaScript, Alpine.js, Tailwind CSS yang
 
 Atur **Settings → Pages → Build and deployment → Source → GitHub Actions**. Tambahkan repository secrets `SUPABASE_URL` dan `SUPABASE_ANON_KEY`. Workflow akan generate `vendors/config.js` dan deploy folder `dist`; jangan gunakan service-role key.
 
+Vendor menggunakan versi package pada URL asset. File aplikasi, Tailwind, dan config menggunakan placeholder `BUILD_SHA`, yang diganti workflow dengan commit SHA saat menyiapkan `dist`.
+
 ## Catatan Penting
 
 - **Penyimpanan Sementara:** Aplikasi ini menggunakan memori sementara (state) pada browser. Artinya, **jika Anda merefresh (F5) atau menutup tab halaman, semua data absensi yang belum di-export akan hilang.** Pastikan untuk selalu melakukan "Export PDF" jika pendataan sudah selesai.

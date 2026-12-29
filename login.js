@@ -38,11 +38,15 @@ window.absensiLoginMethods = {
       const role = roleData?.role;
 
       if (!this.isValidRole(role)) {
-        throw new Error("Role akun belum diatur. Hubungi admin untuk memberikan akses.");
+        throw new Error(
+          "Role akun belum diatur. Hubungi admin untuk memberikan akses.",
+        );
       }
 
       if (!this.isValidScope(roleData.scope)) {
-        throw new Error("Scope akun tidak valid. Hubungi admin untuk memperbaiki akses.");
+        throw new Error(
+          "Scope akun tidak valid. Hubungi admin untuk memperbaiki akses.",
+        );
       }
 
       if (!this.isScopeAllowedForRole(role, roleData.scope)) {
@@ -58,7 +62,9 @@ window.absensiLoginMethods = {
       }
 
       if (this.isDesaBoundRole(role) && !roleData.desa?.trim()) {
-        throw new Error("Desa akun belum diatur. Hubungi admin untuk menetapkan desa.");
+        throw new Error(
+          "Desa akun belum diatur. Hubungi admin untuk menetapkan desa.",
+        );
       }
 
       if (this.isGroupBoundRole(role)) this.kelompok = roleData.kelompok;
@@ -66,7 +72,8 @@ window.absensiLoginMethods = {
       this.currentUser = {
         email: user.email || "",
         role,
-        displayName: user.user_metadata?.display_name || user.email || "Pengguna",
+        displayName:
+          user.user_metadata?.display_name || user.email || "Pengguna",
         kelompok: roleData.kelompok || "",
         desa: roleData.desa || "",
         scope: roleData.scope,
@@ -121,10 +128,12 @@ window.absensiLoginMethods = {
     }
 
     try {
-      const { data, error } = await this.supabaseClient.auth.signInWithPassword({
-        email: this.loginInput.email.trim(),
-        password: this.loginInput.password,
-      });
+      const { data, error } = await this.supabaseClient.auth.signInWithPassword(
+        {
+          email: this.loginInput.email.trim(),
+          password: this.loginInput.password,
+        },
+      );
 
       if (error) {
         Swal.fire({
@@ -176,13 +185,31 @@ window.absensiLoginMethods = {
   async handleLogout() {
     if (!this.supabaseClient) return;
 
+    Swal.fire({
+      title: "Sedang logout...",
+      allowOutsideClick: false,
+      showConfirmButton: false,
+      didOpen: () => Swal.showLoading(),
+    });
+
     try {
       const { error } = await this.supabaseClient.auth.signOut();
 
       if (error) {
         console.error("Logout Error:", error);
         Swal.fire("Gagal Keluar", error.message, "error");
+        return;
       }
+
+      Swal.close();
+      Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: "success",
+        title: "Berhasil logout",
+        showConfirmButton: false,
+        timer: 1500,
+      });
     } catch (error) {
       console.error("Logout Error:", error);
       Swal.fire(

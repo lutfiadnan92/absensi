@@ -1,4 +1,5 @@
-const CACHE_VERSION = "absensi-pwa-v26";
+const APP_NAME = "absensi";
+const CACHE_VERSION = `${APP_NAME}_v1.0.2`;
 
 const APP_SHELL = [
   "./",
@@ -55,13 +56,13 @@ async function networkFirst(request) {
     if (response.ok) cache.put(request, response.clone());
     return response;
   } catch {
-    return (await cache.match(request)) || (await cache.match("./index.html"));
+    return (await cache.match(request, { ignoreSearch: true })) || (await cache.match("./index.html"));
   }
 }
 
 async function staleWhileRevalidate(request) {
   const cache = await caches.open(CACHE_VERSION);
-  const cached = await cache.match(request);
+  const cached = await cache.match(request, { ignoreSearch: true });
   const refresh = fetch(request)
     .then((response) => {
       if (response.ok || response.type === "opaque")
