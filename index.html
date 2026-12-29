@@ -1,263 +1,385 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#2563eb">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="mobile-web-app-title" content="Absensi">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2563eb" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-title" content="Absensi" />
     <title>Sistem Pencatatan Absensi</title>
-    <!-- Dynamic PWA Links -->
-    <link rel="manifest" href="./manifest.json">
-    <link rel="apple-touch-icon" href="./icon/icon-192.png">
-    <link rel="icon" type="image/png" href="./icon/icon-192.png">
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Supabase JS Client v2 CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- html2pdf.js CDN -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <!-- SweetAlert2 CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <!-- Google Fonts Inter -->
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="apple-touch-icon" href="./icon/icon-192.png" />
+    <link rel="icon" type="image/png" href="./icon/icon-192.png" />
+    <link rel="stylesheet" href="./vendors/tailwind.css" />
+    <script src="./vendors/config.js"></script>
+    <script src="./vendors/supabase.js"></script>
+    <script src="./vendors/html2pdf.bundle.min.js"></script>
+    <script src="./vendors/sweetalert2.all.min.js"></script>
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
-    >
-    <!-- Alpine.js v3 CDN (defer loaded) -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <link rel="stylesheet" href="./style.css">
+    />
+    <script
+      defer
+      src="./vendors/alpine.min.js"
+    ></script>
+    <link rel="stylesheet" href="./style.css" />
   </head>
   <body
-    class="antialiased text-gray-800 min-h-screen flex flex-col justify-between bg-white sm:bg-gray-100 p-0 sm:p-6"
+    class="antialiased text-slate-800 min-h-screen flex flex-col justify-between bg-slate-100 p-0 sm:p-6"
+    style="
+      font-family:
+        &quot;Inter&quot;,
+        system-ui,
+        -apple-system,
+        sans-serif;
+    "
     x-data="absensiApp()"
     x-init="initApp()"
     x-cloak
   >
-    <!-- LOGIN CONTAINER -->
     <div
       x-data="loginComponent"
       x-show="authInitialized && !isLoggedIn"
-      class="w-full max-w-sm self-center my-auto"
+      class="w-full max-w-sm self-center my-auto px-4 py-8 sm:p-0"
     >
       <div
         x-show="!template && !loadError"
-        class="p-6 text-center text-sm text-gray-500"
+        class="p-6 text-center text-sm text-slate-500 bg-white rounded-2xl border border-slate-200 shadow-sm"
         role="status"
       >
         Memuat form login...
       </div>
       <div
         x-show="loadError"
-        class="p-6 text-center text-sm text-red-600"
+        class="p-6 text-center text-sm text-red-600 bg-white rounded-2xl border border-red-200 shadow-sm"
         role="alert"
         x-text="loadError"
       ></div>
       <div x-ref="loginContent" x-show="template" x-html="template"></div>
     </div>
 
-    <!-- MAIN APPLICATION CONTAINER -->
     <div
       x-show="isLoggedIn"
-      class="w-full max-w-4xl mx-auto bg-white sm:rounded-2xl sm:shadow-xl sm:my-2 sm:border sm:border-gray-100 transition-all overflow-visible"
+      class="w-full max-w-5xl mx-auto bg-slate-50 sm:bg-white sm:rounded-2xl sm:shadow-sm sm:border sm:border-slate-200/80 transition-all overflow-visible pb-24 sm:pb-0"
     >
-
-      <!-- Header Dashboard -->
-      <div
-        class="bg-blue-600 text-white px-6 py-5 sm:rounded-t-2xl flex flex-col sm:flex-row justify-between items-center gap-4"
-      >
-        <div>
-          <div class="flex items-center gap-2 justify-center sm:justify-start">
-            <h1 class="text-xl sm:text-2xl font-bold">Laporan Absensi</h1>
-            <span
-              class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-800 text-blue-100 text-center"
-              x-text="getRoleBadge()"
-            ></span>
+      <header class="bg-blue-600 text-white px-4 sm:px-6 py-4 sm:rounded-t-2xl">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight">
+                Laporan Absensi
+              </h1>
+              <button
+                type="button"
+                @click="showRoleInfo = !showRoleInfo"
+                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition"
+                title="Lihat detail hak akses"
+              >
+                <span x-text="getRoleBadge()"></span>
+                <svg
+                  class="w-3 h-3"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  ></path>
+                </svg>
+              </button>
+            </div>
+            <p
+              class="text-blue-100 text-xs sm:text-sm mt-0.5 truncate"
+              x-text="`${currentDateDisplay} • ${jenisSambung || 'Pengajian Rutin'}`"
+            ></p>
           </div>
-          <p
-            class="text-blue-100 text-sm mt-1 text-center sm:text-left"
-            x-text="currentDateDisplay"
-          ></p>
-        </div>
 
-        <div class="flex flex-wrap justify-center gap-2">
-          <button
-            x-show="!isAppInstalled"
-            @click="installApp()"
-            class="bg-white text-blue-600 hover:bg-blue-50 font-semibold py-2 px-3 rounded-lg shadow-sm transition-colors text-sm flex items-center gap-1.5"
-          >
-            <svg
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              x-show="!isAttendanceOnlyRole()"
+              type="button"
+              @click="runButtonAction('exportPdf', () => handleExportPdf())"
+              :disabled="loadingAction !== '' || !canExportPdf()"
+              :class="canExportPdf() ? 'bg-white text-blue-700 hover:bg-blue-50' : 'bg-white/30 text-blue-100 cursor-not-allowed'"
+              class="font-semibold py-2 px-3 rounded-xl shadow-sm transition-colors text-xs sm:text-sm flex items-center gap-1.5"
+              :title="currentUser.role === 'admin_kelompok' ? `Export PDF kelompok ${currentUser.kelompok}` : canExportPdf() ? 'Cetak Laporan PDF' : 'Fitur Export PDF khusus admin'"
             >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 16V4m0 0L8 8m4-4 4 4M5 14v5a1 1 0 001 1h12a1 1 0 001-1v-5"
-              ></path>
-            </svg>
-            Install Aplikasi
-          </button>
-
-          <!-- Export PDF (Admin Utama atau Admin Kelompok) -->
-          <button
-            x-show="!isAttendanceOnlyRole()"
-            @click="runButtonAction('exportPdf', () => handleExportPdf())"
-            :disabled="loadingAction !== '' || !canExportPdf()"
-            :class="canExportPdf() ? 'bg-white text-blue-600 hover:bg-blue-50' : 'bg-gray-200 text-gray-400 cursor-not-allowed'"
-            class="font-semibold py-2 px-3 rounded-lg shadow-sm transition-colors text-sm flex items-center gap-1.5"
-            :title="currentUser.role === 'admin_kelompok' ? `Export PDF kelompok ${currentUser.kelompok}` : canExportPdf() ? 'Cetak Laporan PDF' : 'Fitur Export PDF khusus admin'"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              ></path></svg>
-            <svg
-              x-show="loadingAction === 'exportPdf'"
-              class="w-4 h-4 animate-spin"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            ><circle
-                class="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
+              <svg
+                x-show="loadingAction !== 'exportPdf'"
+                class="w-4 h-4"
+                fill="none"
                 stroke="currentColor"
-                stroke-width="4"
-              ></circle><path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-              ></path></svg>
-            Export PDF
-          </button>
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                ></path>
+              </svg>
+              <svg
+                x-show="loadingAction === 'exportPdf'"
+                class="w-4 h-4 animate-spin"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                ></path>
+              </svg>
+              <span class="hidden sm:inline">Export PDF</span>
+              <span class="sm:hidden">PDF</span>
+            </button>
 
-          <button
-            @click="runButtonAction('logout', () => handleLogout())"
-            :disabled="loadingAction !== ''"
-            class="bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-3 rounded-lg shadow-sm transition-colors text-sm flex items-center gap-1 disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            <svg
-              x-show="loadingAction === 'logout'"
-              class="w-3.5 h-3.5 animate-spin"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            ><circle
-                class="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                stroke-width="4"
-              ></circle><path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-              ></path></svg>
-            Logout
-          </button>
+            <div class="relative" @click.outside="showMoreMenu = false">
+              <button
+                type="button"
+                @click="showMoreMenu = !showMoreMenu"
+                aria-label="Menu lainnya"
+                class="p-2 rounded-xl bg-blue-700/70 hover:bg-blue-700 text-white border border-white/15 transition"
+              >
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"
+                  ></path>
+                </svg>
+              </button>
+              <div
+                x-show="showMoreMenu"
+                x-transition
+                class="absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-slate-700 text-sm"
+              >
+                <button
+                  x-show="!isAppInstalled"
+                  type="button"
+                  @click="showMoreMenu = false; installApp()"
+                  class="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2.5"
+                >
+                  <svg
+                    class="w-4 h-4 text-slate-500"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 16V4m0 0L8 8m4-4 4 4M5 14v5a1 1 0 001 1h12a1 1 0 001-1v-5"
+                    ></path>
+                  </svg>
+                  Install Aplikasi (PWA)
+                </button>
+                <button
+                  x-show="!isAttendanceOnlyRole()"
+                  type="button"
+                  @click="showMoreMenu = false; showSessionModal = true"
+                  class="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2.5"
+                >
+                  <svg
+                    class="w-4 h-4 text-slate-500"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
+                    ></path>
+                  </svg>
+                  Pengaturan Sambung
+                </button>
+                <button
+                  x-show="!isAttendanceOnlyRole()"
+                  type="button"
+                  :disabled="loadingAction !== '' || records.length === 0"
+                  @click="showMoreMenu = false; runButtonAction('resetStatus', () => resetAttendanceStatus())"
+                  class="w-full px-3.5 py-2 text-left hover:bg-amber-50 text-amber-700 flex items-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                    ></path>
+                  </svg>
+                  Reset Status Kehadiran
+                </button>
+                <div class="my-1 border-t border-slate-100"></div>
+                <button
+                  x-show="records.length > 0 && currentUser.role === 'admin'"
+                  type="button"
+                  :disabled="loadingAction !== ''"
+                  @click="showMoreMenu = false; runButtonAction('clearAll', () => clearAllData())"
+                  class="w-full px-3.5 py-2 text-left hover:bg-red-50 text-red-600 flex items-center gap-2.5 disabled:opacity-50"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                    ></path>
+                  </svg>
+                  Hapus Seluruh Data
+                </button>
+                <button
+                  type="button"
+                  :disabled="loadingAction !== ''"
+                  @click="showMoreMenu = false; runButtonAction('logout', () => handleLogout())"
+                  class="w-full px-3.5 py-2 text-left hover:bg-red-50 text-red-600 font-medium flex items-center gap-2.5 disabled:opacity-50"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                    ></path>
+                  </svg>
+                  Logout
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <div class="p-4 sm:p-6">
-        <!-- Ringkasan Statistik Kehadiran -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-6">
-          <div
-            class="bg-gray-50 border border-gray-200 p-3 rounded-xl text-center shadow-sm"
-          >
-            <span
-              class="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider"
-            >Total Data</span>
-            <span class="text-xl font-bold text-gray-800" x-text="stats.total">0</span>
-            <div
-              class="text-[10px] text-gray-500 mt-0.5"
-              x-text="`L: ${stats.totalL} | P: ${stats.totalP}`"
-            ></div>
-          </div>
-          <div
-            class="bg-green-50 border border-green-200 p-3 rounded-xl text-center shadow-sm"
-          >
-            <span
-              class="block text-[10px] font-semibold text-green-700 uppercase tracking-wider"
-            >Hadir</span>
-            <span class="text-xl font-bold text-green-800" x-text="stats.hadir">0</span>
-            <div
-              class="text-[10px] text-green-600 mt-0.5"
-              x-text="`L: ${stats.hadirL} | P: ${stats.hadirP}`"
-            ></div>
-            <div
-              class="text-[10px] text-green-700 font-semibold"
-              x-text="`${stats.hadirPercent}% dari total`"
-            ></div>
-          </div>
-          <div
-            class="bg-red-50 border border-red-200 p-3 rounded-xl text-center shadow-sm"
-          >
-            <span
-              class="block text-[10px] font-semibold text-red-700 uppercase tracking-wider"
-            >Tidak Hadir</span>
-            <span class="text-xl font-bold text-red-800" x-text="stats.tidakHadir">0</span>
-            <div
-              class="text-[10px] text-red-600 mt-0.5"
-              x-text="`L: ${stats.tidakHadirL} | P: ${stats.tidakHadirP}`"
-            ></div>
-            <div
-              class="text-[10px] text-red-700 font-semibold"
-              x-text="`${stats.tidakHadirPercent}% dari total`"
-            ></div>
-          </div>
-          <div
-            class="bg-yellow-50 border border-yellow-200 p-3 rounded-xl text-center shadow-sm"
-          >
-            <span
-              class="block text-[10px] font-semibold text-yellow-700 uppercase tracking-wider"
-            >Izin</span>
-            <span class="text-xl font-bold text-yellow-800" x-text="stats.izin">0</span>
-            <div
-              class="text-[10px] text-yellow-600 mt-0.5"
-              x-text="`L: ${stats.izinL} | P: ${stats.izinP}`"
-            ></div>
-            <div
-              class="text-[10px] text-yellow-700 font-semibold"
-              x-text="`${stats.izinPercent}% dari total`"
-            ></div>
-          </div>
-          <div
-            class="bg-purple-50 border border-purple-200 p-3 rounded-xl text-center shadow-sm"
-          >
-            <span
-              class="block text-[10px] font-semibold text-purple-700 uppercase tracking-wider"
-            >Sakit</span>
-            <span class="text-xl font-bold text-purple-800" x-text="stats.sakit">0</span>
-            <div
-              class="text-[10px] text-purple-600 mt-0.5"
-              x-text="`L: ${stats.sakitL} | P: ${stats.sakitP}`"
-            ></div>
-            <div
-              class="text-[10px] text-purple-700 font-semibold"
-              x-text="`${stats.sakitPercent}% dari total`"
-            ></div>
-          </div>
-        </div>
-
-        <!-- Pengaturan Judul Sambung -->
         <div
-          class="mb-6 bg-blue-50 p-4 rounded-xl border border-blue-100 grid grid-cols-1 sm:grid-cols-1 sm:items-end gap-3"
+          x-show="!isAttendanceOnlyRole()"
+          class="mt-3 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-blue-100"
         >
-          <div
-            class="text-sm text-blue-600 bg-blue-100/60 p-2.5 rounded-lg border border-blue-200/80"
+          <div class="flex items-center gap-2 flex-wrap">
+            <span
+              class="inline-flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg"
+            >
+              <svg
+                class="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                ></path>
+              </svg>
+              <span x-text="selectedDate || '-'"></span>
+            </span>
+            <span
+              class="inline-flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg"
+            >
+              <svg
+                class="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                ></path>
+              </svg>
+              <span x-text="jenisSambung || 'Pengajian Rutin'"></span>
+            </span>
+            <span
+              class="inline-flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg"
+            >
+              <svg
+                class="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                ></path>
+              </svg>
+              <span x-text="getCurrentGroup() || 'Semua Kelompok'"></span>
+            </span>
+          </div>
+          <button
+            type="button"
+            @click="showSessionModal = true"
+            class="text-white/90 hover:text-white underline underline-offset-2 font-medium inline-flex items-center gap-1"
           >
-            <p class="font-medium">Catatan Hak Akses:</p>
-            <p x-show="currentUser.role === 'admin'">Anda memegang akses **Admin Utama** (Bisa kelola semua data, materi, & export).</p>
+            Ubah Sesi
+          </button>
+        </div>
+      </header>
+
+      <main class="p-4 sm:p-6 space-y-5">
+        <div
+          x-show="showRoleInfo"
+          x-transition
+          class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-sm text-blue-800 flex items-start justify-between gap-3"
+        >
+          <div>
+            <p class="font-semibold mb-0.5">Catatan Hak Akses:</p>
+            <p x-show="currentUser.role === 'admin'">
+              Anda memegang akses <strong>Admin Utama</strong> (Bisa kelola
+              semua data, materi, &amp; export).
+            </p>
             <p
               x-show="currentUser.role === 'admin_laki'"
               x-text="`Anda login sebagai Admin Laki-laki: hanya dapat menambah, mengubah, dan menghapus data Laki-laki di ${currentUser.kelompok}.`"
@@ -268,7 +390,7 @@
             ></p>
             <p
               x-show="currentUser.role === 'admin_kelompok' && currentUser.scope !== 'generus'"
-              x-text="`Anda hanya dapat melihat dan mengelola data ${currentUser.kelompok}`"
+              x-text="`Anda hanya dapat melihat dan mengelola data ${currentUser.kelompok}.`"
             ></p>
             <p
               x-show="currentUser.role === 'admin_generus'"
@@ -287,121 +409,1133 @@
               x-text="`Anda login sebagai Admin Kelompok Generus: hanya dapat mengelola data generus (${usiaOptions.join(', ')}), materi, dan export PDF di ${currentUser.kelompok}.`"
             ></p>
           </div>
-          <div
-            x-show="!isAttendanceOnlyRole()"
-            class="grid grid-cols-1 sm:grid-cols-3 sm:items-end gap-3"
+          <button
+            type="button"
+            @click="showRoleInfo = false"
+            class="text-blue-500 hover:text-blue-700 p-0.5 shrink-0"
+            aria-label="Tutup info hak akses"
           >
-            <div>
-              <label class="block text-sm font-semibold text-blue-800 mb-1">Tanggal</label>
-              <input
-                type="date"
-                x-model="selectedDate"
-                class="w-full px-3 py-2 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white"
-              >
-            </div>
-            <div>
-              <label class="block text-sm font-semibold text-blue-800 mb-1">Jenis Sambung</label>
-              <input
-                type="text"
-                x-model="jenisSambung"
-                placeholder="Contoh: Pengajian Rutin, Sesi Pagi..."
-                class="w-full px-3 py-2 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white"
-              >
-            </div>
-            <div>
-              <label class="block text-sm font-semibold text-blue-800 mb-1">Kelompok</label>
-              <select
-                x-show="isDesaBoundRole()"
-                x-model="kelompok"
-                @change="loadGroupMateri()"
-                class="w-full px-3 py-2 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white"
-              >
-                <template x-for="k in kelompokOptions" :key="k">
-                  <option :value="k" :selected="k === kelompok" x-text="k"></option>
-                </template>
-              </select>
-              <input
-                x-show="!isDesaBoundRole()"
-                type="text"
-                x-model="kelompok"
-                @change="loadGroupMateri()"
-                :disabled="isGroupBoundRole()"
-                :placeholder="isGroupBoundRole() ? currentUser.kelompok : 'Contoh: Kelompok A'"
-                class="w-full px-3 py-2 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white disabled:bg-blue-100 disabled:text-blue-800"
-              >
-            </div>
-          </div>
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              ></path>
+            </svg>
+          </button>
         </div>
 
-        <!-- FORM SECTION (Single, Bulk, Materi) -->
-        <div
-          x-show="!isAttendanceOnlyRole()"
-          class="mb-6 bg-gray-50 p-4 rounded-xl border border-gray-200"
-        >
-
-          <!-- Tab Menu Header -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
           <div
-            class="flex border-b border-gray-200 mb-4 pb-2 gap-4 overflow-x-auto text-sm"
+            class="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between"
           >
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span
+                  class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider"
+                  >Tingkat Kehadiran</span
+                >
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span
+                    class="text-3xl font-bold text-slate-900 tabular-nums"
+                    x-text="`${stats.hadirPercent}%`"
+                    >0%</span
+                  >
+                  <span
+                    class="text-xs font-medium text-slate-500 tabular-nums"
+                    x-text="`${stats.hadir} dari ${stats.total}`"
+                  ></span>
+                </div>
+              </div>
+              <button
+                type="button"
+                @click="setStatusFilter('all')"
+                class="text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg transition"
+              >
+                Semua
+              </button>
+            </div>
+            <div class="mt-3">
+              <div
+                class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex"
+              >
+                <div
+                  class="bg-emerald-500 transition-all duration-300"
+                  :style="`width: ${stats.hadirPercent}%`"
+                ></div>
+                <div
+                  class="bg-amber-400 transition-all duration-300"
+                  :style="`width: ${stats.izinPercent}%`"
+                ></div>
+                <div
+                  class="bg-purple-500 transition-all duration-300"
+                  :style="`width: ${stats.sakitPercent}%`"
+                ></div>
+                <div
+                  class="bg-rose-500 transition-all duration-300"
+                  :style="`width: ${stats.tidakHadirPercent}%`"
+                ></div>
+              </div>
+              <div
+                class="text-[11px] text-slate-500 mt-1.5 tabular-nums"
+                x-text="`Total Data: ${stats.total} (L: ${stats.totalL} • P: ${stats.totalP})`"
+              ></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <button
               type="button"
-              @click="activeTab = 'single'"
-              :class="activeTab === 'single' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-semibold text-gray-500 hover:text-blue-600'"
-              class="pb-2 transition-all whitespace-nowrap"
+              @click="setStatusFilter('Hadir')"
+              :class="statusFilter === 'Hadir' ? 'ring-2 ring-blue-500 ring-offset-1' : ''"
+              class="text-left bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-200/80 rounded-2xl p-3.5 transition shadow-sm"
             >
-              Input Satuan
+              <div class="flex items-center justify-between">
+                <span
+                  class="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider"
+                  >Hadir</span
+                >
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              </div>
+              <div
+                class="text-2xl font-bold text-emerald-900 mt-1 tabular-nums"
+                x-text="stats.hadir"
+              >
+                0
+              </div>
+              <div
+                class="text-[11px] text-emerald-700 mt-0.5 tabular-nums"
+                x-text="`L: ${stats.hadirL} • P: ${stats.hadirP}`"
+              ></div>
             </button>
+
             <button
               type="button"
-              @click="activeTab = 'bulk'"
-              :class="activeTab === 'bulk' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-semibold text-gray-500 hover:text-blue-600'"
-              class="pb-2 transition-all whitespace-nowrap"
+              @click="setStatusFilter('Tidak Hadir')"
+              :class="statusFilter === 'Tidak Hadir' ? 'ring-2 ring-blue-500 ring-offset-1' : ''"
+              class="text-left bg-rose-50/70 hover:bg-rose-50 border border-rose-200/80 rounded-2xl p-3.5 transition shadow-sm"
             >
-              Input Banyak Nama (Massal)
+              <div class="flex items-center justify-between">
+                <span
+                  class="text-[11px] font-semibold text-rose-700 uppercase tracking-wider"
+                  >Tidak Hadir</span
+                >
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+              </div>
+              <div
+                class="text-2xl font-bold text-rose-900 mt-1 tabular-nums"
+                x-text="stats.tidakHadir"
+              >
+                0
+              </div>
+              <div
+                class="text-[11px] text-rose-700 mt-0.5 tabular-nums"
+                x-text="`L: ${stats.tidakHadirL} • P: ${stats.tidakHadirP}`"
+              ></div>
             </button>
+
             <button
               type="button"
-              @click="activeTab = 'materi'"
-              :class="activeTab === 'materi' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-semibold text-gray-500 hover:text-blue-600'"
-              class="pb-2 transition-all whitespace-nowrap flex items-center gap-1"
+              @click="setStatusFilter('Izin')"
+              :class="statusFilter === 'Izin' ? 'ring-2 ring-blue-500 ring-offset-1' : ''"
+              class="text-left bg-amber-50/70 hover:bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 transition shadow-sm"
             >
-              Input Materi
-              <span
-                x-show="!canManageMateri()"
-                class="text-[10px] bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded ml-1"
-                aria-label="Terkunci"
-                title="Terkunci"
+              <div class="flex items-center justify-between">
+                <span
+                  class="text-[11px] font-semibold text-amber-700 uppercase tracking-wider"
+                  >Izin</span
+                >
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              </div>
+              <div
+                class="text-2xl font-bold text-amber-900 mt-1 tabular-nums"
+                x-text="stats.izin"
+              >
+                0
+              </div>
+              <div
+                class="text-[11px] text-amber-700 mt-0.5 tabular-nums"
+                x-text="`L: ${stats.izinL} • P: ${stats.izinP}`"
+              ></div>
+            </button>
+
+            <button
+              type="button"
+              @click="setStatusFilter('Sakit')"
+              :class="statusFilter === 'Sakit' ? 'ring-2 ring-blue-500 ring-offset-1' : ''"
+              class="text-left bg-purple-50/70 hover:bg-purple-50 border border-purple-200/80 rounded-2xl p-3.5 transition shadow-sm"
+            >
+              <div class="flex items-center justify-between">
+                <span
+                  class="text-[11px] font-semibold text-purple-700 uppercase tracking-wider"
+                  >Sakit</span
+                >
+                <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+              </div>
+              <div
+                class="text-2xl font-bold text-purple-900 mt-1 tabular-nums"
+                x-text="stats.sakit"
+              >
+                0
+              </div>
+              <div
+                class="text-[11px] text-purple-700 mt-0.5 tabular-nums"
+                x-text="`L: ${stats.sakitL} • P: ${stats.sakitP}`"
+              ></div>
+            </button>
+          </div>
+        </section>
+
+        <section
+          class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-3"
+        >
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <svg
+                class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
+                ></path>
+              </svg>
+              <input
+                type="text"
+                x-model="searchQuery"
+                placeholder="Cari nama peserta..."
+                aria-label="Cari nama peserta"
+                class="w-full pl-9 pr-8 py-2 text-sm border border-slate-200 bg-slate-50 focus:bg-white rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+              />
+              <button
+                type="button"
+                x-show="searchQuery"
+                @click="searchQuery = ''"
+                aria-label="Hapus pencarian"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
               >
                 <svg
-                  class="w-3 h-3"
+                  class="w-4 h-4"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
                   aria-hidden="true"
                 >
-                  <rect x="5" y="10" width="14" height="11" rx="2" stroke-width="2"></rect>
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     stroke-width="2"
-                    d="M8 10V7a4 4 0 118 0v3"
+                    d="M6 18L18 6M6 6l12 12"
                   ></path>
                 </svg>
-              </span>
+              </button>
+            </div>
+
+            <button
+              x-show="!isAttendanceOnlyRole()"
+              type="button"
+              @click="openInputModal('single')"
+              class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-xl text-sm shadow-sm flex items-center justify-center gap-1.5 shrink-0 transition"
+            >
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 4v16m8-8H4"
+                ></path>
+              </svg>
+              <span>Tambah / Materi</span>
             </button>
           </div>
 
-          <!-- 1. Form Input Satuan -->
+          <div
+            class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100"
+          >
+            <div class="flex flex-wrap items-center gap-2">
+              <div
+                class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-medium"
+              >
+                <button
+                  x-show="!getLockedGender()"
+                  type="button"
+                  @click="setGenderFilter('all')"
+                  :class="genderFilter === 'all' ? 'bg-white text-blue-600 shadow-sm font-semibold' : 'text-slate-600 hover:text-blue-600'"
+                  class="px-2.5 py-1.5 rounded-lg transition"
+                >
+                  Semua
+                </button>
+                <button
+                  x-show="canViewGender('Laki-laki')"
+                  type="button"
+                  @click="setGenderFilter('Laki-laki')"
+                  :class="genderFilter === 'Laki-laki' ? 'bg-white text-blue-600 shadow-sm font-semibold' : 'text-slate-600 hover:text-blue-600'"
+                  class="px-2.5 py-1.5 rounded-lg transition"
+                >
+                  Laki-laki
+                </button>
+                <button
+                  x-show="canViewGender('Perempuan')"
+                  type="button"
+                  @click="setGenderFilter('Perempuan')"
+                  :class="genderFilter === 'Perempuan' ? 'bg-white text-pink-600 shadow-sm font-semibold' : 'text-slate-600 hover:text-blue-600'"
+                  class="px-2.5 py-1.5 rounded-lg transition"
+                >
+                  Perempuan
+                </button>
+              </div>
+
+              <select
+                x-show="canFilterByGroup()"
+                x-model="groupFilter"
+                @change="clearSelectedIds()"
+                aria-label="Filter berdasarkan kelompok"
+                class="px-2.5 py-1.5 text-xs font-medium border border-slate-200 rounded-xl bg-white text-slate-700 outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">Semua Kelompok</option>
+                <template
+                  x-for="kelompokName in kelompokOptions"
+                  :key="kelompokName"
+                >
+                  <option :value="kelompokName" x-text="kelompokName"></option>
+                </template>
+              </select>
+
+              <select
+                x-model="statusFilter"
+                @change="clearSelectedIds()"
+                aria-label="Filter berdasarkan status"
+                class="px-2.5 py-1.5 text-xs font-medium border border-slate-200 rounded-xl bg-white text-slate-700 outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="all">Semua Status</option>
+                <option value="Hadir">Hadir</option>
+                <option value="Tidak Hadir">Tidak Hadir</option>
+                <option value="Izin">Izin</option>
+                <option value="Sakit">Sakit</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2 ml-auto">
+              <button
+                x-show="!isAttendanceOnlyRole()"
+                type="button"
+                @click="showMateriPreview = !showMateriPreview"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition"
+              >
+                <svg
+                  class="w-3.5 h-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                  ></path>
+                </svg>
+                <span>Lihat Materi</span>
+              </button>
+
+              <button
+                type="button"
+                @click="runButtonAction('refresh', () => refreshData())"
+                :disabled="loadingAction !== ''"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:text-blue-600 hover:border-blue-300 transition disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                <svg
+                  :class="loadingAction === 'refresh' ? 'animate-spin' : ''"
+                  class="w-3.5 h-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 12a9 9 0 1 1-3-6.7"></path>
+                  <path d="M21 3v6h-6"></path>
+                </svg>
+                <span class="hidden sm:inline">Refresh</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section
+          x-show="showMateriPreview && !isAttendanceOnlyRole()"
+          x-transition
+          class="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-4 text-sm"
+        >
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="font-semibold text-indigo-900">
+              Ringkasan Materi Sambung
+            </h2>
+            <div class="flex items-center gap-3">
+              <button
+                x-show="canManageMateri()"
+                type="button"
+                @click="openInputModal('materi')"
+                class="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+              >
+                Edit Materi
+              </button>
+              <button
+                type="button"
+                @click="showMateriPreview = false"
+                class="text-indigo-400 hover:text-indigo-700"
+                aria-label="Tutup ringkasan materi"
+              >
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  ></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="bg-white/90 p-2.5 rounded-xl border border-indigo-100">
+              <span
+                class="block text-indigo-500 font-semibold uppercase text-[10px]"
+                >Al-Qur'an</span
+              >
+              <span
+                class="text-slate-800 font-medium mt-0.5 block"
+                x-text="materi.quran || '-'"
+              ></span>
+            </div>
+            <div class="bg-white/90 p-2.5 rounded-xl border border-indigo-100">
+              <span
+                class="block text-indigo-500 font-semibold uppercase text-[10px]"
+                >Al-Hadits</span
+              >
+              <span
+                class="text-slate-800 font-medium mt-0.5 block"
+                x-text="materi.hadits || '-'"
+              ></span>
+            </div>
+            <div class="bg-white/90 p-2.5 rounded-xl border border-indigo-100">
+              <span
+                class="block text-indigo-500 font-semibold uppercase text-[10px]"
+                >Nasehat Agama</span
+              >
+              <span
+                class="text-slate-800 font-medium mt-0.5 block"
+                x-text="materi.nasehat || '-'"
+              ></span>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"
+        >
+          <div
+            class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70"
+          >
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                @change="toggleSelectAll($event)"
+                :checked="isAllSelected()"
+                class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+              />
+              <span
+                class="text-xs font-semibold text-slate-600 uppercase tracking-wider"
+              >
+                Daftar Peserta (<span x-text="filteredRecords.length">0</span>)
+              </span>
+            </label>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                @click="toggleStatusSort()"
+                class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-blue-600"
+                title="Urutkan berdasarkan kehadiran"
+              >
+                Urutkan Status
+                <span
+                  x-text="statusSort === 'asc' ? '▲' : statusSort === 'desc' ? '▼' : '↕'"
+                ></span>
+              </button>
+            </div>
+          </div>
+
+          <div
+            x-show="isLoadingAttendance && filteredRecords.length === 0"
+            class="px-4 py-10 text-center text-sm text-slate-500"
+          >
+            <span class="inline-flex items-center gap-2">
+              <span
+                class="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"
+                aria-hidden="true"
+              ></span>
+              Memuat data absensi...
+            </span>
+          </div>
+
+          <div
+            x-show="filteredRecords.length > 0"
+            class="hidden sm:block overflow-x-auto max-h-[600px]"
+          >
+            <table
+              class="min-w-full divide-y divide-slate-100 text-left text-sm"
+            >
+              <thead
+                class="bg-slate-50 sticky top-0 z-10 text-[11px] uppercase tracking-wider text-slate-500 font-semibold"
+              >
+                <tr>
+                  <th class="px-4 py-3 w-10"></th>
+                  <th class="px-3 py-3 w-10">No</th>
+                  <th class="px-3 py-3">Peserta</th>
+                  <th class="px-3 py-3">Kelompok</th>
+                  <th class="px-3 py-3">Usia</th>
+                  <th
+                    class="px-3 py-3"
+                    :aria-sort="{ none: 'none', asc: 'ascending', desc: 'descending' }[statusSort]"
+                  >
+                    <button
+                      type="button"
+                      @click="toggleStatusSort()"
+                      class="inline-flex items-center gap-1 uppercase font-semibold tracking-wider hover:text-blue-600"
+                    >
+                      Status (1-Klik)
+                      <span
+                        x-text="statusSort === 'asc' ? '▲' : statusSort === 'desc' ? '▼' : '↕'"
+                      ></span>
+                    </button>
+                  </th>
+                  <th class="px-3 py-3">Waktu</th>
+                  <th
+                    x-show="!isAttendanceOnlyRole()"
+                    class="px-4 py-3 text-right w-24"
+                  >
+                    Aksi
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-slate-100">
+                <template
+                  x-for="(record, index) in filteredRecords"
+                  :key="record.id"
+                >
+                  <tr
+                    :class="selectedIds.includes(record.id) ? 'bg-blue-50/50' : 'hover:bg-slate-50/80'"
+                  >
+                    <td class="px-4 py-3">
+                      <input
+                        type="checkbox"
+                        :value="record.id"
+                        x-model="selectedIds"
+                        class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                      />
+                    </td>
+                    <td
+                      class="px-3 py-3 text-slate-400 text-xs tabular-nums"
+                      x-text="index + 1"
+                    ></td>
+                    <td class="px-3 py-3">
+                      <div class="flex items-center gap-2">
+                        <span
+                          class="font-semibold text-slate-900 capitalize"
+                          x-text="record.name"
+                        ></span>
+                        <span
+                          x-show="record.gender === 'Perempuan'"
+                          class="px-1.5 py-0.5 rounded bg-pink-100 text-pink-700 text-[10px] font-bold"
+                          >P</span
+                        >
+                        <span
+                          x-show="record.gender === 'Laki-laki'"
+                          class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-bold"
+                          >L</span
+                        >
+                      </div>
+                    </td>
+                    <td
+                      class="px-3 py-3 text-slate-600 text-xs font-medium"
+                      x-text="record.kelompok"
+                    ></td>
+                    <td
+                      class="px-3 py-3 text-slate-500 text-xs"
+                      x-text="record.kategori_usia || '-'"
+                    ></td>
+                    <td class="px-3 py-3">
+                      <div
+                        class="inline-flex rounded-lg overflow-hidden border border-slate-200 shadow-sm"
+                      >
+                        <button
+                          type="button"
+                          @click="runButtonAction(`status-${record.id}`, () => setRecordStatus(record, 'Hadir'))"
+                          :disabled="loadingAction !== '' || !canSetStatus(record.gender, record.kelompok, record.kategori_usia)"
+                          :class="getStatusPillClass(record.status, 'Hadir')"
+                          class="px-2.5 py-1 text-[11px] font-semibold border-r border-slate-200 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                          title="Hadir"
+                        >
+                          H
+                        </button>
+                        <button
+                          type="button"
+                          @click="runButtonAction(`status-${record.id}`, () => setRecordStatus(record, 'Tidak Hadir'))"
+                          :disabled="loadingAction !== '' || !canSetStatus(record.gender, record.kelompok, record.kategori_usia)"
+                          :class="getStatusPillClass(record.status, 'Tidak Hadir')"
+                          class="px-2.5 py-1 text-[11px] font-semibold border-r border-slate-200 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                          title="Tidak Hadir"
+                        >
+                          TH
+                        </button>
+                        <button
+                          type="button"
+                          @click="runButtonAction(`status-${record.id}`, () => setRecordStatus(record, 'Izin'))"
+                          :disabled="loadingAction !== '' || !canSetStatus(record.gender, record.kelompok, record.kategori_usia)"
+                          :class="getStatusPillClass(record.status, 'Izin')"
+                          class="px-2.5 py-1 text-[11px] font-semibold border-r border-slate-200 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                          title="Izin"
+                        >
+                          I
+                        </button>
+                        <button
+                          type="button"
+                          @click="runButtonAction(`status-${record.id}`, () => setRecordStatus(record, 'Sakit'))"
+                          :disabled="loadingAction !== '' || !canSetStatus(record.gender, record.kelompok, record.kategori_usia)"
+                          :class="getStatusPillClass(record.status, 'Sakit')"
+                          class="px-2.5 py-1 text-[11px] font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
+                          title="Sakit"
+                        >
+                          S
+                        </button>
+                      </div>
+                    </td>
+                    <td
+                      class="px-3 py-3 text-slate-500 text-xs tabular-nums"
+                      x-text="record.time"
+                    ></td>
+                    <td
+                      x-show="!isAttendanceOnlyRole()"
+                      class="px-4 py-3 text-right"
+                    >
+                      <div class="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          @click="runButtonAction(`edit-${record.id}`, () => editRecord(record))"
+                          :disabled="loadingAction !== '' || !canUserModify(record.gender, record.kelompok, record.kategori_usia)"
+                          :class="canUserModify(record.gender, record.kelompok, record.kategori_usia) ? 'text-blue-600 hover:bg-blue-50' : 'text-slate-300 cursor-not-allowed'"
+                          class="p-1.5 rounded-lg transition"
+                          title="Edit"
+                        >
+                          <svg
+                            x-show="loadingAction === `edit-${record.id}`"
+                            class="w-4 h-4 animate-spin"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            aria-hidden="true"
+                          >
+                            <circle
+                              class="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              stroke-width="4"
+                            ></circle>
+                            <path
+                              class="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                            ></path>
+                          </svg>
+                          <svg
+                            x-show="loadingAction !== `edit-${record.id}`"
+                            class="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                            ></path>
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          @click="runButtonAction(`delete-${record.id}`, () => deleteRecord(record))"
+                          :disabled="loadingAction !== '' || !canUserModify(record.gender, record.kelompok, record.kategori_usia)"
+                          :class="canUserModify(record.gender, record.kelompok, record.kategori_usia) ? 'text-red-500 hover:bg-red-50' : 'text-slate-300 cursor-not-allowed'"
+                          class="p-1.5 rounded-lg transition"
+                          title="Hapus"
+                        >
+                          <svg
+                            x-show="loadingAction === `delete-${record.id}`"
+                            class="w-4 h-4 animate-spin"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            aria-hidden="true"
+                          >
+                            <circle
+                              class="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              stroke-width="4"
+                            ></circle>
+                            <path
+                              class="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                            ></path>
+                          </svg>
+                          <svg
+                            x-show="loadingAction !== `delete-${record.id}`"
+                            class="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                            ></path>
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+
+          <div
+            x-show="filteredRecords.length > 0"
+            class="sm:hidden divide-y divide-slate-100"
+          >
+            <template x-for="record in filteredRecords" :key="record.id">
+              <div
+                :class="selectedIds.includes(record.id) ? 'bg-blue-50/60' : 'bg-white'"
+                class="p-3.5 space-y-2.5"
+              >
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-start gap-2.5 min-w-0">
+                    <input
+                      type="checkbox"
+                      :value="record.id"
+                      x-model="selectedIds"
+                      class="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0"
+                    />
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span
+                          class="font-semibold text-slate-900 text-sm capitalize"
+                          x-text="record.name"
+                        ></span>
+                        <span
+                          x-show="record.gender === 'Perempuan'"
+                          class="px-1.5 py-0.5 rounded bg-pink-100 text-pink-700 text-[10px] font-bold"
+                          >P</span
+                        >
+                        <span
+                          x-show="record.gender === 'Laki-laki'"
+                          class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-bold"
+                          >L</span
+                        >
+                      </div>
+                      <div
+                        class="flex items-center gap-1.5 text-[11px] text-slate-500 mt-0.5 flex-wrap"
+                      >
+                        <span x-text="record.kelompok"></span>
+                        <template x-if="record.kategori_usia">
+                          <span x-text="`• ${record.kategori_usia}`"></span>
+                        </template>
+                        <span
+                          class="tabular-nums"
+                          x-text="`• ${record.time}`"
+                        ></span>
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    x-show="!isAttendanceOnlyRole()"
+                    class="flex items-center gap-0.5 shrink-0"
+                  >
+                    <button
+                      type="button"
+                      @click="runButtonAction(`edit-${record.id}`, () => editRecord(record))"
+                      :disabled="loadingAction !== '' || !canUserModify(record.gender, record.kelompok, record.kategori_usia)"
+                      :class="canUserModify(record.gender, record.kelompok, record.kategori_usia) ? 'text-blue-600' : 'text-slate-300'"
+                      class="p-1.5 rounded-lg"
+                      aria-label="Edit"
+                    >
+                      <svg
+                        class="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                        ></path>
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      @click="runButtonAction(`delete-${record.id}`, () => deleteRecord(record))"
+                      :disabled="loadingAction !== '' || !canUserModify(record.gender, record.kelompok, record.kategori_usia)"
+                      :class="canUserModify(record.gender, record.kelompok, record.kategori_usia) ? 'text-red-500' : 'text-slate-300'"
+                      class="p-1.5 rounded-lg"
+                      aria-label="Hapus"
+                    >
+                      <svg
+                        class="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                        ></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="pl-6 flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    @click="runButtonAction(`status-${record.id}`, () => setRecordStatus(record, 'Hadir'))"
+                    :disabled="loadingAction !== '' || !canSetStatus(record.gender, record.kelompok, record.kategori_usia)"
+                    :class="getStatusPillClass(record.status, 'Hadir')"
+                    class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition disabled:opacity-50"
+                  >
+                    H
+                  </button>
+                  <button
+                    type="button"
+                    @click="runButtonAction(`status-${record.id}`, () => setRecordStatus(record, 'Tidak Hadir'))"
+                    :disabled="loadingAction !== '' || !canSetStatus(record.gender, record.kelompok, record.kategori_usia)"
+                    :class="getStatusPillClass(record.status, 'Tidak Hadir')"
+                    class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition disabled:opacity-50"
+                  >
+                    TH
+                  </button>
+                  <button
+                    type="button"
+                    @click="runButtonAction(`status-${record.id}`, () => setRecordStatus(record, 'Izin'))"
+                    :disabled="loadingAction !== '' || !canSetStatus(record.gender, record.kelompok, record.kategori_usia)"
+                    :class="getStatusPillClass(record.status, 'Izin')"
+                    class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition disabled:opacity-50"
+                  >
+                    I
+                  </button>
+                  <button
+                    type="button"
+                    @click="runButtonAction(`status-${record.id}`, () => setRecordStatus(record, 'Sakit'))"
+                    :disabled="loadingAction !== '' || !canSetStatus(record.gender, record.kelompok, record.kategori_usia)"
+                    :class="getStatusPillClass(record.status, 'Sakit')"
+                    class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition disabled:opacity-50"
+                  >
+                    S
+                  </button>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <div
+            x-show="!isLoadingAttendance && filteredRecords.length === 0"
+            class="py-12 px-4 text-center"
+          >
+            <p class="text-sm font-semibold text-slate-700">
+              Belum ada data absensi untuk filter ini.
+            </p>
+            <p class="text-xs text-slate-500 mt-1">
+              Coba ubah pencarian/filter atau tambahkan peserta baru.
+            </p>
+            <button
+              type="button"
+              x-show="searchQuery || statusFilter !== 'all' || groupFilter || (!getLockedGender() && genderFilter !== 'all')"
+              @click="resetFilters()"
+              class="mt-3 text-xs font-semibold text-blue-600 hover:text-blue-700 underline"
+            >
+              Reset semua filter
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div
+      x-show="isLoggedIn && selectedIds.length > 0"
+      x-transition
+      class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl bg-slate-900 text-white rounded-2xl shadow-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2.5"
+    >
+      <div class="flex items-center gap-2">
+        <span
+          class="bg-blue-500 text-white text-xs font-bold px-2.5 py-1 rounded-full tabular-nums"
+          x-text="selectedIds.length"
+        ></span>
+        <span class="text-xs sm:text-sm font-medium">dipilih</span>
+        <button
+          type="button"
+          @click="clearSelectedIds()"
+          class="text-xs text-slate-300 hover:text-white underline ml-1"
+        >
+          Batal
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button
+          type="button"
+          :disabled="loadingAction !== ''"
+          @click="bulkTableStatus = 'Hadir'; runButtonAction('bulkUpdate', () => applyTableBulkStatus())"
+          class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold transition disabled:opacity-60"
+        >
+          Hadir
+        </button>
+        <button
+          type="button"
+          :disabled="loadingAction !== ''"
+          @click="bulkTableStatus = 'Tidak Hadir'; runButtonAction('bulkUpdate', () => applyTableBulkStatus())"
+          class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold transition disabled:opacity-60"
+        >
+          Tidak Hadir
+        </button>
+        <button
+          type="button"
+          :disabled="loadingAction !== ''"
+          @click="bulkTableStatus = 'Izin'; runButtonAction('bulkUpdate', () => applyTableBulkStatus())"
+          class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-semibold text-slate-950 transition disabled:opacity-60"
+        >
+          Izin
+        </button>
+        <button
+          type="button"
+          :disabled="loadingAction !== ''"
+          @click="bulkTableStatus = 'Sakit'; runButtonAction('bulkUpdate', () => applyTableBulkStatus())"
+          class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs font-semibold transition disabled:opacity-60"
+        >
+          Sakit
+        </button>
+        <button
+          x-show="!isAttendanceOnlyRole()"
+          type="button"
+          :disabled="loadingAction !== ''"
+          @click="runButtonAction('bulkDelete', () => deleteTableBulk())"
+          class="p-1.5 rounded-lg bg-slate-800 hover:bg-red-600 text-red-300 hover:text-white transition ml-1 disabled:opacity-60"
+          title="Hapus Terpilih"
+        >
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+            ></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div
+      x-show="isLoggedIn && showInputModal && !isAttendanceOnlyRole()"
+      x-transition.opacity
+      class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
+      @click.self="closeInputModal()"
+    >
+      <div
+        class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+      >
+        <div
+          class="px-5 py-4 border-b border-slate-100 flex items-center justify-between"
+        >
+          <h2 class="text-base font-bold text-slate-900">
+            Kelola Data &amp; Materi
+          </h2>
+          <button
+            type="button"
+            @click="closeInputModal()"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+            aria-label="Tutup"
+          >
+            <svg
+              class="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              ></path>
+            </svg>
+          </button>
+        </div>
+
+        <div
+          class="px-5 pt-2 flex gap-2 border-b border-slate-100 bg-slate-50/50 overflow-x-auto text-sm"
+        >
+          <button
+            type="button"
+            @click="activeTab = 'single'"
+            :class="activeTab === 'single' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-medium text-slate-500 hover:text-blue-600 border-b-2 border-transparent'"
+            class="px-2 py-2.5 transition-all whitespace-nowrap"
+          >
+            Input Satuan
+          </button>
+          <button
+            type="button"
+            @click="activeTab = 'bulk'"
+            :class="activeTab === 'bulk' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-medium text-slate-500 hover:text-blue-600 border-b-2 border-transparent'"
+            class="px-2 py-2.5 transition-all whitespace-nowrap"
+          >
+            Input Massal
+          </button>
+          <button
+            type="button"
+            @click="activeTab = 'materi'"
+            :class="activeTab === 'materi' ? 'font-bold text-blue-600 border-b-2 border-blue-600' : 'font-medium text-slate-500 hover:text-blue-600 border-b-2 border-transparent'"
+            class="px-2 py-2.5 transition-all whitespace-nowrap flex items-center gap-1"
+          >
+            Input Materi
+            <span
+              x-show="!canManageMateri()"
+              class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded ml-1"
+              title="Terkunci"
+            >
+              <svg
+                class="w-3 h-3"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <rect
+                  x="5"
+                  y="10"
+                  width="14"
+                  height="11"
+                  rx="2"
+                  stroke-width="2"
+                ></rect>
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 10V7a4 4 0 118 0v3"
+                ></path>
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <div class="p-5 overflow-y-auto">
           <form
             x-show="activeTab === 'single'"
             @submit.prevent="runButtonAction('saveSingle', () => saveSingleAttendance())"
+            class="space-y-3.5"
           >
-            <div x-show="canSetUsia()" class="mb-3 sm:max-w-xs">
-              <label class="block text-sm font-semibold text-gray-600 mb-1">Kategori Usia (Generus)</label>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"
+                >Nama Lengkap</label
+              >
+              <input
+                type="text"
+                x-model="formSingle.name"
+                required
+                placeholder="Masukkan nama..."
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1"
+                  >Jenis Kelamin</label
+                >
+                <select
+                  x-model="formSingle.gender"
+                  :disabled="['admin_laki', 'admin_perempuan'].includes(currentUser.role)"
+                  class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white font-medium disabled:bg-slate-100 disabled:text-slate-500"
+                >
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1"
+                  >Status</label
+                >
+                <select
+                  x-model="formSingle.status"
+                  class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white font-medium"
+                >
+                  <option value="Hadir">Hadir</option>
+                  <option value="Tidak Hadir">Tidak Hadir</option>
+                  <option value="Izin">Izin</option>
+                  <option value="Sakit">Sakit</option>
+                </select>
+              </div>
+            </div>
+
+            <div x-show="canSetUsia()">
+              <label class="block text-xs font-semibold text-slate-700 mb-1"
+                >Kategori Usia (Generus)</label
+              >
               <select
                 x-model="formSingle.kategori_usia"
                 :required="isGenerusScoped()"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white font-medium"
+                class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white font-medium"
               >
                 <option
                   value=""
@@ -412,228 +1546,150 @@
                 </template>
               </select>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 items-end">
-              <div class="sm:col-span-2">
-                <label class="block text-sm font-semibold text-gray-600 mb-1">Nama Lengkap</label>
-                <input
-                  type="text"
-                  x-model="formSingle.name"
-                  required
-                  placeholder="Masukkan nama..."
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                >
-              </div>
-
-              <div>
-                <label class="block text-sm font-semibold text-gray-600 mb-1">Jenis Kelamin</label>
-                <select
-                  x-model="formSingle.gender"
-                  :disabled="['admin_laki', 'admin_perempuan'].includes(currentUser.role)"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white font-medium disabled:bg-gray-100 disabled:text-gray-500"
-                >
-                  <option value="Laki-laki">Laki-laki</option>
-                  <option value="Perempuan">Perempuan</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-sm font-semibold text-gray-600 mb-1">Status</label>
-                <select
-                  x-model="formSingle.status"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white font-medium"
-                >
-                  <option value="Hadir">Hadir</option>
-                  <option value="Tidak Hadir">Tidak Hadir</option>
-                  <option value="Izin">Izin</option>
-                  <option value="Sakit">Sakit</option>
-                </select>
-              </div>
-
-              <div>
-                <button
-                  type="submit"
-                  :disabled="loadingAction !== '' || !formSingle.name.trim()"
-                  class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-3 rounded-lg text-sm shadow transition-colors disabled:opacity-60"
-                >
-                  <svg
-                    x-show="loadingAction === 'saveSingle'"
-                    class="inline w-4 h-4 mr-1 animate-spin"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                  ><circle
-                      class="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      stroke-width="4"
-                    ></circle><path
-                      class="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                    ></path></svg>
-                  Simpan Data
-                </button>
-              </div>
-            </div>
-          </form>
-
-          <!-- 2. Form Input Banyak Nama (Massal) -->
-          <div x-show="activeTab === 'bulk'">
-            <p class="text-sm text-gray-500 mb-2">Tempelkan daftar nama (pisahkan setiap nama dengan baris baru / Enter).</p>
-            <textarea x-model="bulkText" rows="3" placeholder="Contoh:&#10;Budi Santoso&#10;Ahmad Subagyo"
-                        class="w-full p-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none font-mono"></textarea>
 
             <button
-              type="button"
-              @click="runButtonAction('generateBulk', () => generateBulkChecklist())"
-              :disabled="loadingAction !== '' || !bulkText.trim()"
-              class="mt-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-3 rounded-lg shadow transition-colors disabled:opacity-60"
+              type="submit"
+              :disabled="loadingAction !== '' || !formSingle.name.trim()"
+              class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow transition-colors disabled:opacity-60 flex justify-center items-center gap-1.5"
             >
               <svg
-                x-show="loadingAction === 'generateBulk'"
-                class="inline w-3.5 h-3.5 mr-1 animate-spin"
+                x-show="loadingAction === 'saveSingle'"
+                class="w-4 h-4 animate-spin"
                 viewBox="0 0 24 24"
                 fill="none"
                 aria-hidden="true"
-              ><circle
+              >
+                <circle
                   class="opacity-25"
                   cx="12"
                   cy="12"
                   r="10"
                   stroke="currentColor"
                   stroke-width="4"
-                ></circle><path
+                ></circle>
+                <path
                   class="opacity-75"
                   fill="currentColor"
                   d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                ></path></svg>
+                ></path>
+              </svg>
+              Simpan Data
+            </button>
+          </form>
+
+          <div x-show="activeTab === 'bulk'" class="space-y-3">
+            <p class="text-xs text-slate-500">
+              Tempelkan daftar nama (pisahkan setiap nama dengan baris baru /
+              Enter).
+            </p>
+            <textarea
+              x-model="bulkText"
+              rows="4"
+              placeholder="Contoh:&#10;Budi Santoso&#10;Ahmad Subagyo"
+              class="w-full p-3 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-mono"
+            ></textarea>
+
+            <button
+              type="button"
+              @click="runButtonAction('generateBulk', () => generateBulkChecklist())"
+              :disabled="loadingAction !== '' || !bulkText.trim()"
+              class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2 px-4 rounded-xl shadow transition-colors disabled:opacity-60 inline-flex items-center gap-1.5"
+            >
+              <svg
+                x-show="loadingAction === 'generateBulk'"
+                class="w-3.5 h-3.5 animate-spin"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                ></path>
+              </svg>
               Buat Checklist Kehadiran
             </button>
 
-            <!-- Area Checklist Massal -->
-            <div x-show="bulkItems.length > 0" class="mt-4 border-t border-gray-200 pt-3">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span class="text-sm font-bold text-gray-700">Atur Massal Checklist:</span>
+            <div
+              x-show="bulkItems.length > 0"
+              class="mt-4 border-t border-slate-200 pt-3 space-y-2.5"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-700"
+                  >Atur Massal Checklist:</span
+                >
                 <div class="flex flex-wrap gap-1.5 text-[11px]">
                   <button
                     type="button"
                     @click="runButtonAction('bulkSetPresent', () => setAllBulkStatus('Hadir'))"
                     :disabled="loadingAction !== ''"
-                    class="bg-green-100 hover:bg-green-200 text-green-800 font-medium px-2 py-0.5 rounded"
-                  ><svg
-                      x-show="loadingAction === 'bulkSetPresent'"
-                      class="inline w-3 h-3 animate-spin"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      aria-hidden="true"
-                    ><circle
-                        class="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        stroke-width="4"
-                      ></circle><path
-                        class="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                      ></path></svg>Set Semua Hadir</button>
+                    class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-medium px-2 py-1 rounded-lg"
+                  >
+                    Set Semua Hadir
+                  </button>
                   <button
                     type="button"
                     @click="runButtonAction('bulkSetAbsent', () => setAllBulkStatus('Tidak Hadir'))"
                     :disabled="loadingAction !== ''"
-                    class="bg-red-100 hover:bg-red-200 text-red-800 font-medium px-2 py-0.5 rounded"
-                  ><svg
-                      x-show="loadingAction === 'bulkSetAbsent'"
-                      class="inline w-3 h-3 animate-spin"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      aria-hidden="true"
-                    ><circle
-                        class="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        stroke-width="4"
-                      ></circle><path
-                        class="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                      ></path></svg>Set Semua Tidak Hadir</button>
+                    class="bg-rose-100 hover:bg-rose-200 text-rose-800 font-medium px-2 py-1 rounded-lg"
+                  >
+                    Set Semua Tidak Hadir
+                  </button>
                   <button
                     type="button"
                     x-show="['admin', 'admin_kelompok'].includes(currentUser.role)"
                     @click="runButtonAction('bulkSetMale', () => setAllBulkGender('Laki-laki'))"
                     :disabled="loadingAction !== ''"
-                    class="bg-blue-100 hover:bg-blue-200 text-blue-800 font-medium px-2 py-0.5 rounded"
-                  ><svg
-                      x-show="loadingAction === 'bulkSetMale'"
-                      class="inline w-3 h-3 animate-spin"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      aria-hidden="true"
-                    ><circle
-                        class="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        stroke-width="4"
-                      ></circle><path
-                        class="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                      ></path></svg>Set Laki-laki</button>
+                    class="bg-blue-100 hover:bg-blue-200 text-blue-800 font-medium px-2 py-1 rounded-lg"
+                  >
+                    Set Laki-laki
+                  </button>
                   <button
                     type="button"
                     x-show="['admin', 'admin_kelompok'].includes(currentUser.role)"
                     @click="runButtonAction('bulkSetFemale', () => setAllBulkGender('Perempuan'))"
                     :disabled="loadingAction !== ''"
-                    class="bg-pink-100 hover:bg-pink-200 text-pink-800 font-medium px-2 py-0.5 rounded"
-                  ><svg
-                      x-show="loadingAction === 'bulkSetFemale'"
-                      class="inline w-3 h-3 animate-spin"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      aria-hidden="true"
-                    ><circle
-                        class="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        stroke-width="4"
-                      ></circle><path
-                        class="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                      ></path></svg>Set Perempuan</button>
+                    class="bg-pink-100 hover:bg-pink-200 text-pink-800 font-medium px-2 py-1 rounded-lg"
+                  >
+                    Set Perempuan
+                  </button>
                 </div>
               </div>
 
               <div
-                class="max-h-52 overflow-y-auto space-y-1.5 p-2 bg-white rounded-lg border border-gray-200"
+                class="max-h-56 overflow-y-auto space-y-1.5 p-2 bg-slate-50 rounded-xl border border-slate-200"
               >
                 <template x-for="(item, idx) in bulkItems" :key="idx">
                   <div
-                    class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-2 hover:bg-gray-50 rounded border border-gray-100 text-sm gap-2 overflow-auto"
+                    class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-2 bg-white rounded-lg border border-slate-100 text-sm gap-2"
                   >
-                    <span class="font-medium text-gray-800 capitalize" x-text="item.name"></span>
-                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <span
+                      class="font-medium text-slate-800 capitalize"
+                      x-text="item.name"
+                    ></span>
+                    <div
+                      class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto"
+                    >
                       <select
                         x-model="item.gender"
                         :disabled="['admin_laki', 'admin_perempuan'].includes(currentUser.role)"
-                        class="px-2 py-1 border rounded text-sm bg-white outline-none disabled:bg-gray-100"
+                        class="px-2 py-1 border border-slate-200 rounded-lg text-xs bg-white outline-none disabled:bg-slate-100"
                       >
                         <option value="Laki-laki">Laki-laki</option>
                         <option value="Perempuan">Perempuan</option>
                       </select>
                       <select
                         x-model="item.status"
-                        class="px-2 py-1 border rounded text-sm bg-white outline-none"
+                        class="px-2 py-1 border border-slate-200 rounded-lg text-xs bg-white outline-none"
                       >
                         <option value="Hadir">Hadir</option>
                         <option value="Tidak Hadir">Tidak Hadir</option>
@@ -643,7 +1699,7 @@
                       <select
                         x-show="canSetUsia()"
                         x-model="item.kategori_usia"
-                        class="px-2 py-1 border rounded text-sm bg-white outline-none"
+                        class="px-2 py-1 border border-slate-200 rounded-lg text-xs bg-white outline-none"
                       >
                         <option
                           value=""
@@ -662,7 +1718,7 @@
                 type="button"
                 @click="runButtonAction('saveBulk', () => saveBulkAttendance())"
                 :disabled="loadingAction !== ''"
-                class="w-full mt-3 bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg shadow text-sm flex justify-center items-center gap-1.5 disabled:opacity-60"
+                class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow text-sm flex justify-center items-center gap-1.5 disabled:opacity-60"
               >
                 <svg
                   x-show="loadingAction === 'saveBulk'"
@@ -670,528 +1726,205 @@
                   viewBox="0 0 24 24"
                   fill="none"
                   aria-hidden="true"
-                ><circle
+                >
+                  <circle
                     class="opacity-25"
                     cx="12"
                     cy="12"
                     r="10"
                     stroke="currentColor"
                     stroke-width="4"
-                  ></circle><path
+                  ></circle>
+                  <path
                     class="opacity-75"
                     fill="currentColor"
                     d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                  ></path></svg>
+                  ></path>
+                </svg>
                 Simpan Semua Data Kehadiran Massal
               </button>
             </div>
           </div>
 
-          <!-- 3. Form Input Materi -->
-          <div x-show="activeTab === 'materi'">
+          <div x-show="activeTab === 'materi'" class="space-y-3.5">
             <div
               x-show="!canManageMateri()"
-              class="p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800 mb-3"
+              class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800"
             >
-              ⚠️️ Akses terbatas: hanya Admin Utama atau admin kelompok yang dapat mengelola materi kelompoknya.
+              Akses terbatas: hanya Admin Utama atau admin kelompok yang dapat
+              mengelola materi kelompoknya.
             </div>
 
-            <div class="space-y-3">
-              <div>
-                <label class="block text-sm font-semibold text-gray-600 mb-1">Al-Qur'an</label>
-                <input
-                  type="text"
-                  x-model="materi.quran"
-                  :disabled="!canManageMateri()"
-                  placeholder="Contoh: Q.S. Al-Baqarah ayat 1-15"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white disabled:bg-gray-100"
-                >
-              </div>
-              <div>
-                <label class="block text-sm font-semibold text-gray-600 mb-1">Al-Hadits</label>
-                <input
-                  type="text"
-                  x-model="materi.hadits"
-                  :disabled="!canManageMateri()"
-                  placeholder="Contoh: Kitab Sholat Hal 10-12"
-                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white disabled:bg-gray-100"
-                >
-              </div>
-              <div>
-                <label class="block text-sm font-semibold text-gray-600 mb-1">Nasehat Agama</label>
-                <textarea x-model="materi.nasehat" :disabled="!canManageMateri()" rows="2" placeholder="Contoh: Menjaga kerukunan, niat karena Allah..." class="w-full p-2.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white disabled:bg-gray-100"></textarea>
-              </div>
-
-              <button
-                type="button"
-                @click="runButtonAction('saveMateri', () => saveMateri())"
-                x-show="canManageMateri()"
-                :disabled="loadingAction !== ''"
-                class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg shadow text-sm disabled:opacity-60"
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"
+                >Al-Qur'an</label
               >
-                <svg
-                  x-show="loadingAction === 'saveMateri'"
-                  class="inline w-3.5 h-3.5 mr-1 animate-spin"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                ><circle
-                    class="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    stroke-width="4"
-                  ></circle><path
-                    class="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                  ></path></svg>
-                Simpan Data Materi
-              </button>
+              <input
+                type="text"
+                x-model="materi.quran"
+                :disabled="!canManageMateri()"
+                placeholder="Contoh: Q.S. Al-Baqarah ayat 1-15"
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white disabled:bg-slate-100"
+              />
             </div>
-          </div>
-
-        </div>
-
-        <!-- Filter Tab Gender -->
-        <div
-          class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-3"
-        >
-          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div
-              class="inline-flex rounded-lg bg-gray-100 p-1 border border-gray-200 text-sm font-medium"
-            >
-              <button
-                x-show="!getLockedGender()"
-                type="button"
-                @click="setGenderFilter('all')"
-                :class="genderFilter === 'all' ? 'bg-white text-blue-600 shadow-sm font-bold' : 'text-gray-600 hover:text-blue-600'"
-                class="px-3 py-1.5 rounded-md transition-all"
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"
+                >Al-Hadits</label
               >
-                Semua Data
-              </button>
-              <button
-                x-show="canViewGender('Laki-laki')"
-                type="button"
-                @click="setGenderFilter('Laki-laki')"
-                :class="genderFilter === 'Laki-laki' ? 'bg-white text-blue-600 shadow-sm font-bold' : 'text-gray-600 hover:text-blue-600'"
-                class="px-3 py-1.5 rounded-md transition-all"
-              >
-                Laki-laki
-              </button>
-              <button
-                x-show="canViewGender('Perempuan')"
-                type="button"
-                @click="setGenderFilter('Perempuan')"
-                :class="genderFilter === 'Perempuan' ? 'bg-white text-pink-600 shadow-sm font-bold' : 'text-gray-600 hover:text-blue-600'"
-                class="px-3 py-1.5 rounded-md transition-all"
-              >
-                Perempuan
-              </button>
+              <input
+                type="text"
+                x-model="materi.hadits"
+                :disabled="!canManageMateri()"
+                placeholder="Contoh: Kitab Sholat Hal 10-12"
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white disabled:bg-slate-100"
+              />
             </div>
-            <select
-              x-show="canFilterByGroup()"
-              x-model="groupFilter"
-              @change="clearSelectedIds()"
-              aria-label="Filter berdasarkan kelompok"
-              class="w-full sm:w-auto px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white shadow-sm outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Semua Kelompok</option>
-              <template x-for="kelompokName in kelompokOptions" :key="kelompokName">
-                <option :value="kelompokName" x-text="kelompokName"></option>
-              </template>
-            </select>
-          </div>
-          <div class="flex gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1"
+                >Nasehat Agama</label
+              >
+              <textarea
+                x-model="materi.nasehat"
+                :disabled="!canManageMateri()"
+                rows="3"
+                placeholder="Contoh: Menjaga kerukunan, niat karena Allah..."
+                class="w-full p-3 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none bg-white disabled:bg-slate-100"
+              ></textarea>
+            </div>
+
             <button
-              x-show="!isAttendanceOnlyRole()"
               type="button"
-              @click="runButtonAction('resetStatus', () => resetAttendanceStatus())"
-              :disabled="loadingAction !== '' || records.length === 0"
-              class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg shadow-sm hover:bg-amber-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              @click="runButtonAction('saveMateri', () => saveMateri())"
+              x-show="canManageMateri()"
+              :disabled="loadingAction !== ''"
+              class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow text-sm disabled:opacity-60 inline-flex justify-center items-center gap-1.5"
             >
               <svg
-                x-show="loadingAction === 'resetStatus'"
+                x-show="loadingAction === 'saveMateri'"
                 class="w-4 h-4 animate-spin"
                 viewBox="0 0 24 24"
                 fill="none"
                 aria-hidden="true"
-              ><circle
+              >
+                <circle
                   class="opacity-25"
                   cx="12"
                   cy="12"
                   r="10"
                   stroke="currentColor"
                   stroke-width="4"
-                ></circle><path
+                ></circle>
+                <path
                   class="opacity-75"
                   fill="currentColor"
                   d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                ></path></svg>
-              Reset Status
-            </button>
-            <button
-              type="button"
-              @click="runButtonAction('refresh', () => refreshData())"
-              :disabled="loadingAction !== ''"
-              class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg shadow-sm hover:text-blue-600 hover:border-blue-300 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              <svg
-                :class="loadingAction === 'refresh' ? 'animate-spin' : ''"
-                class="w-4 h-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M21 12a9 9 0 1 1-3-6.7"/>
-                <path d="M21 3v6h-6"/>
+                ></path>
               </svg>
-              Refresh
+              Simpan Data Materi
             </button>
           </div>
         </div>
+      </div>
+    </div>
 
-        <!-- TABLE CONTAINER -->
+    <div
+      x-show="isLoggedIn && showSessionModal && !isAttendanceOnlyRole()"
+      x-transition.opacity
+      class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
+      @click.self="showSessionModal = false"
+    >
+      <div
+        class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden"
+      >
         <div
-          class="rounded-xl border border-gray-200 shadow-sm bg-white overflow-visible relative"
+          class="px-5 py-4 border-b border-slate-100 flex items-center justify-between"
         >
-
-          <!-- Table Bulk Action Bar (Sticky Top) -->
-          <div
-            x-show="selectedIds.length > 0"
-            class="sticky top-0 z-20 p-3.5 bg-blue-50/95 backdrop-blur-md border-b border-blue-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition-all shadow-sm"
-          >
-            <div class="flex items-center gap-2">
-              <span
-                class="text-sm font-bold text-blue-800"
-                x-text="`${selectedIds.length} data dipilih`"
-              ></span>
-            </div>
-            <div
-              class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto"
-            >
-              <select
-                x-model="bulkTableStatus"
-                class="w-full sm:w-auto px-3 py-2 text-sm border border-blue-300 rounded-lg bg-white outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="" disabled selected>-- Ubah Status Kehadiran --</option>
-                <option value="Hadir">Hadir</option>
-                <option value="Tidak Hadir">Tidak Hadir</option>
-                <option value="Izin">Izin</option>
-                <option value="Sakit">Sakit</option>
-              </select>
-              <button
-                type="button"
-                @click="runButtonAction('bulkUpdate', () => applyTableBulkStatus())"
-                :disabled="loadingAction !== ''"
-                class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2 px-4 rounded-lg shadow transition-colors flex items-center justify-center disabled:opacity-60"
-              >
-                <svg
-                  x-show="loadingAction === 'bulkUpdate'"
-                  class="inline w-3.5 h-3.5 mr-1 animate-spin"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                ><circle
-                    class="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    stroke-width="4"
-                  ></circle><path
-                    class="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                  ></path></svg>
-                Terapkan Kehadiran
-              </button>
-              <button
-                x-show="!isAttendanceOnlyRole()"
-                type="button"
-                @click="runButtonAction('bulkDelete', () => deleteTableBulk())"
-                :disabled="loadingAction !== ''"
-                class="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white text-xs font-semibold py-2 px-4 rounded-lg shadow transition-colors flex items-center justify-center gap-1 disabled:opacity-60"
-              >
-                <svg
-                  x-show="loadingAction === 'bulkDelete'"
-                  class="inline w-3.5 h-3.5 mr-1 animate-spin"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                ><circle
-                    class="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    stroke-width="4"
-                  ></circle><path
-                    class="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                  ></path></svg>
-                Hapus Terpilih
-              </button>
-            </div>
-          </div>
-
-          <div class="overflow-auto max-h-[600px]">
-            <table class="min-w-full divide-y divide-gray-200 text-left text-sm">
-              <thead class="bg-gray-50 sticky top-0 z-10 shadow-sm">
-                <tr>
-                  <th class="px-3 py-3 text-center w-8">
-                    <input
-                      type="checkbox"
-                      @change="toggleSelectAll($event)"
-                      :checked="isAllSelected()"
-                      class="rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                    >
-                  </th>
-                  <th
-                    class="px-3 py-3 text-gray-500 font-semibold uppercase tracking-wider w-8"
-                  >No</th>
-                  <th
-                    class="px-4 py-3 text-gray-500 font-semibold uppercase tracking-wider"
-                  >Nama</th>
-                  <th
-                    class="px-3 py-3 text-gray-500 font-semibold uppercase tracking-wider"
-                  >Kelompok</th>
-                  <th
-                    class="px-3 py-3 text-gray-500 font-semibold uppercase tracking-wider"
-                  >Gender</th>
-                  <th
-                    class="px-3 py-3 text-gray-500 font-semibold uppercase tracking-wider"
-                  >Usia</th>
-                  <th
-                    class="px-3 py-3 text-gray-500 font-semibold uppercase tracking-wider"
-                    :aria-sort="{ none: 'none', asc: 'ascending', desc: 'descending' }[statusSort]"
-                  >
-                    <button
-                      type="button"
-                      @click="toggleStatusSort()"
-                      class="inline-flex items-center gap-1 uppercase font-semibold tracking-wider hover:text-blue-600"
-                      title="Urutkan berdasarkan kehadiran"
-                    >
-                      Status
-                      <span
-                        x-text="statusSort === 'asc' ? '▲' : statusSort === 'desc' ? '▼' : '↕'"
-                      ></span>
-                    </button>
-                  </th>
-                  <th
-                    class="px-3 py-3 text-gray-500 font-semibold uppercase tracking-wider"
-                  >Waktu</th>
-                  <th
-                    x-show="!isAttendanceOnlyRole()"
-                    class="px-3 py-3 text-center text-gray-500 font-semibold uppercase tracking-wider w-20"
-                  >Aksi</th>
-                </tr>
-              </thead>
-              <tbody class="bg-white divide-y divide-gray-200">
-                <tr x-show="isLoadingAttendance && filteredRecords.length === 0">
-                  <td
-                    :colspan="isAttendanceOnlyRole() ? 8 : 9"
-                    class="px-4 py-8 text-center text-sm text-gray-500"
-                  >
-                    <span class="inline-flex items-center gap-2">
-                      <span
-                        class="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"
-                        aria-hidden="true"
-                      ></span>
-                      Memuat data absensi...
-                    </span>
-                  </td>
-                </tr>
-                <template x-for="(record, index) in filteredRecords" :key="record.id">
-                  <tr
-                    :class="selectedIds.includes(record.id) ? 'bg-blue-50/50' : 'hover:bg-gray-50'"
-                  >
-                    <td class="px-3 py-3 text-center">
-                      <input
-                        type="checkbox"
-                        :value="record.id"
-                        x-model="selectedIds"
-                        class="rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                      >
-                    </td>
-                    <td class="px-3 py-3 text-gray-500" x-text="index + 1"></td>
-                    <td
-                      class="px-4 py-3 font-semibold text-gray-900 capitalize"
-                      x-text="record.name"
-                    ></td>
-                    <td class="px-3 py-3 text-gray-600" x-text="record.kelompok"></td>
-                    <td class="px-3 py-3">
-                      <span
-                        x-show="record.gender === 'Perempuan'"
-                        class="px-2 py-0.5 rounded text-[10px] font-semibold bg-pink-100 text-pink-800"
-                      >P</span>
-                      <span
-                        x-show="record.gender === 'Laki-laki'"
-                        class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-blue-800"
-                      >L</span>
-                    </td>
-                    <td
-                      class="px-3 py-3 text-gray-600 text-xs"
-                      x-text="record.kategori_usia || '-'"
-                    ></td>
-                    <td class="px-3 py-3">
-                      <span
-                        x-show="!isAttendanceOnlyRole()"
-                        :class="getStatusBadgeClass(record.status)"
-                        class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
-                        x-text="record.status"
-                      ></span>
-                      <select
-                        x-show="isAttendanceOnlyRole()"
-                        :value="record.status"
-                        :disabled="loadingAction !== '' || !canSetStatus(record.gender, record.kelompok, record.kategori_usia)"
-                        @change="runButtonAction(`status-${record.id}`, () => setRecordStatus(record, $event.target.value)).then(() => $event.target.value = record.status)"
-                        class="px-2 py-1 border rounded text-xs bg-white outline-none disabled:bg-gray-100"
-                      >
-                        <option value="Hadir">Hadir</option>
-                        <option value="Tidak Hadir">Tidak Hadir</option>
-                        <option value="Izin">Izin</option>
-                        <option value="Sakit">Sakit</option>
-                      </select>
-                    </td>
-                    <td class="px-3 py-3 text-gray-500" x-text="record.time"></td>
-                    <td x-show="!isAttendanceOnlyRole()" class="px-3 py-3 text-center">
-                      <div class="flex items-center justify-center gap-1.5">
-                        <!-- Button Edit (Cek Role) -->
-                        <button
-                          @click="runButtonAction(`edit-${record.id}`, () => editRecord(record))"
-                          :disabled="loadingAction !== '' || !canUserModify(record.gender, record.kelompok, record.kategori_usia)"
-                          :class="canUserModify(record.gender, record.kelompok, record.kategori_usia) ? 'text-blue-500 hover:text-blue-700' : 'text-gray-300 cursor-not-allowed'"
-                          class="p-1"
-                          title="Edit"
-                        >
-                          <svg
-                            x-show="loadingAction === `edit-${record.id}`"
-                            class="w-4 h-4 animate-spin"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            aria-hidden="true"
-                          ><circle
-                              class="opacity-25"
-                              cx="12"
-                              cy="12"
-                              r="10"
-                              stroke="currentColor"
-                              stroke-width="4"
-                            ></circle><path
-                              class="opacity-75"
-                              fill="currentColor"
-                              d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                            ></path></svg>
-                          <svg
-                            x-show="loadingAction !== `edit-${record.id}`"
-                            class="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          ><path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              stroke-width="2"
-                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                            ></path></svg>
-                        </button>
-                        <!-- Button Delete (Cek Role) -->
-                        <button
-                          @click="runButtonAction(`delete-${record.id}`, () => deleteRecord(record))"
-                          :disabled="loadingAction !== '' || !canUserModify(record.gender, record.kelompok, record.kategori_usia)"
-                          :class="canUserModify(record.gender, record.kelompok, record.kategori_usia) ? 'text-red-500 hover:text-red-700' : 'text-gray-300 cursor-not-allowed'"
-                          class="p-1"
-                          title="Hapus"
-                        >
-                          <svg
-                            x-show="loadingAction === `delete-${record.id}`"
-                            class="w-4 h-4 animate-spin"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            aria-hidden="true"
-                          ><circle
-                              class="opacity-25"
-                              cx="12"
-                              cy="12"
-                              r="10"
-                              stroke="currentColor"
-                              stroke-width="4"
-                            ></circle><path
-                              class="opacity-75"
-                              fill="currentColor"
-                              d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                            ></path></svg>
-                          <svg
-                            x-show="loadingAction !== `delete-${record.id}`"
-                            class="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          ><path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              stroke-width="2"
-                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                            ></path></svg>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                </template>
-              </tbody>
-            </table>
-          </div>
-
-          <div
-            x-show="!isLoadingAttendance && filteredRecords.length === 0"
-            class="text-center py-8 text-gray-400 text-sm"
-          >
-            Belum ada data absensi untuk kategori ini.
-          </div>
-        </div>
-
-        <!-- Clear All Data (Hanya Admin Utama) -->
-        <div
-          x-show="records.length > 0 && currentUser.role === 'admin'"
-          class="mt-4 flex justify-end"
-        >
+          <h2 class="text-base font-bold text-slate-900">
+            Pengaturan Sesi Sambung
+          </h2>
           <button
-            @click="runButtonAction('clearAll', () => clearAllData())"
-            :disabled="loadingAction !== ''"
-            class="text-red-600 hover:text-red-800 text-sm font-semibold transition-colors disabled:opacity-60"
+            type="button"
+            @click="showSessionModal = false"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+            aria-label="Tutup"
           >
             <svg
-              x-show="loadingAction === 'clearAll'"
-              class="inline w-3.5 h-3.5 mr-1 animate-spin"
-              viewBox="0 0 24 24"
+              class="w-5 h-5"
               fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
               aria-hidden="true"
-            ><circle
-                class="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                stroke-width="4"
-              ></circle><path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-              ></path></svg>
-            Hapus Seluruh Data Absensi
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <div class="p-5 space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Tanggal</label
+            >
+            <input
+              type="date"
+              x-model="selectedDate"
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Jenis Sambung</label
+            >
+            <input
+              type="text"
+              x-model="jenisSambung"
+              placeholder="Contoh: Pengajian Rutin, Sesi Pagi..."
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1"
+              >Kelompok</label
+            >
+            <select
+              x-show="isDesaBoundRole()"
+              x-model="kelompok"
+              @change="loadGroupMateri()"
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white"
+            >
+              <template x-for="k in kelompokOptions" :key="k">
+                <option
+                  :value="k"
+                  :selected="k === kelompok"
+                  x-text="k"
+                ></option>
+              </template>
+            </select>
+            <input
+              x-show="!isDesaBoundRole()"
+              type="text"
+              x-model="kelompok"
+              @change="loadGroupMateri()"
+              :disabled="isGroupBoundRole()"
+              :placeholder="isGroupBoundRole() ? currentUser.kelompok : 'Contoh: Kelompok A'"
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white disabled:bg-slate-100 disabled:text-slate-500"
+            />
+          </div>
+          <button
+            type="button"
+            @click="showSessionModal = false"
+            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-sm transition"
+          >
+            Selesai
           </button>
         </div>
       </div>
     </div>
 
-    <!-- ALPINE.JS APPLICATION LOGIC -->
     <script src="./login-component.js"></script>
     <script src="./login.js"></script>
     <script src="./crud.js"></script>

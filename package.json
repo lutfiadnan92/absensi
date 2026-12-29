@@ -1,0 +1,17 @@
+{
+  "name": "absensi",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-vendors.mjs",
+    "build:vendors": "node scripts/build-vendors.mjs",
+    "dev": "pnpm dlx live-server --no-browser"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "alpinejs": "3.17.6",
+    "html2pdf.js": "0.10.1",
+    "sweetalert2": "11.26.40",
+    "tailwindcss": "3.4.17"
+  }
+}

@@ -1,28 +1,34 @@
-// Naikkan versi setiap kali file aplikasi berubah agar cache lama dibuang.
-const CACHE_VERSION = "absensi-pwa-v23";
+const CACHE_VERSION = "absensi-pwa-v26";
 
-// App shell: dicache saat install supaya aplikasi bisa dibuka offline.
 const APP_SHELL = [
   "./",
   "./absensi.js",
   "./crud.js",
   "./login.js",
   "./login-component.js",
-  "./login-component.html",
+  "./login-component.txt",
   "./export.js",
   "./index.html",
   "./style.css",
+  "./vendors/tailwind.css",
+  "./vendors/config.js",
+  "./vendors/supabase.js",
+  "./vendors/html2pdf.bundle.min.js",
+  "./vendors/sweetalert2.all.min.js",
+  "./vendors/alpine.min.js",
   "./manifest.json",
   "./icon/icon-192.png",
   "./icon/icon-512.png",
+  "./icon/icon-maskable-512.png",
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_VERSION).then((cache) =>
-      // allSettled: satu file gagal (mis. style.css belum ada) tidak menggagalkan seluruh install.
-      Promise.allSettled(APP_SHELL.map((url) => cache.add(url))),
-    ),
+    caches
+      .open(CACHE_VERSION)
+      .then((cache) =>
+        Promise.allSettled(APP_SHELL.map((url) => cache.add(url))),
+      ),
   );
   self.skipWaiting();
 });
@@ -32,13 +38,16 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key))),
+        Promise.all(
+          keys
+            .filter((key) => key !== CACHE_VERSION)
+            .map((key) => caches.delete(key)),
+        ),
       )
       .then(() => self.clients.claim()),
   );
 });
 
-// Network-first: selalu ambil versi terbaru, jatuh ke cache saat offline.
 async function networkFirst(request) {
   const cache = await caches.open(CACHE_VERSION);
   try {
@@ -50,42 +59,36 @@ async function networkFirst(request) {
   }
 }
 
-// Stale-while-revalidate: aset CDN (Tailwind, html2pdf, SweetAlert, font) jarang berubah.
 async function staleWhileRevalidate(request) {
   const cache = await caches.open(CACHE_VERSION);
   const cached = await cache.match(request);
   const refresh = fetch(request)
     .then((response) => {
-      // response.type "opaque" (CDN no-cors) tetap boleh dicache.
-      if (response.ok || response.type === "opaque") cache.put(request, response.clone());
+      if (response.ok || response.type === "opaque")
+        cache.put(request, response.clone());
       return response;
     })
     .catch(() => cached);
   return cached || refresh;
 }
 
-// self.addEventListener("fetch", (event) => {
-//   const { request } = event;
-//   if (request.method !== "GET") return;
-
-//   const url = new URL(request.url);
-//   const isSameOrigin = url.origin === self.location.origin;
-
-//   event.respondWith(isSameOrigin ? networkFirst(request) : staleWhileRevalidate(request));
-// });
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
 
-  // Cache API hanya mendukung http(s); abaikan chrome-extension://, data:, dll.
   if (!url.protocol.startsWith("http")) return;
 
-  // Supabase responses must always reflect the latest database state.
-  if (url.hostname.endsWith(".supabase.co") || url.hostname.endsWith(".supabase.in")) return;
+  if (
+    url.hostname.endsWith(".supabase.co") ||
+    url.hostname.endsWith(".supabase.in")
+  )
+    return;
 
   const isSameOrigin = url.origin === self.location.origin;
 
-  event.respondWith(isSameOrigin ? networkFirst(request) : staleWhileRevalidate(request));
+  event.respondWith(
+    isSameOrigin ? networkFirst(request) : staleWhileRevalidate(request),
+  );
 });

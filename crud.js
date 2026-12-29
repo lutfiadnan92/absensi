@@ -11,7 +11,6 @@ window.absensiCrudMethods = {
       return;
     }
 
-    // Validasi Hak Akses Gender
     if (!this.canUserModify(this.formSingle.gender, undefined, kategoriUsia)) {
       Swal.fire(
         "Akses Ditolak",
@@ -21,7 +20,6 @@ window.absensiCrudMethods = {
       return;
     }
 
-    // Check Duplikasi
     const group = this.getCurrentGroup();
 
     if (!group) {
@@ -165,7 +163,6 @@ window.absensiCrudMethods = {
       return;
     }
 
-    // Filter out unauthorized genders
     const validItems = this.bulkItems.filter((i) =>
       this.canUserModify(i.gender, undefined, i.kategori_usia),
     );
@@ -314,7 +311,7 @@ window.absensiCrudMethods = {
             <input
               id="swal-edit-name"
               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all"
-              value="${record.name}"
+              value="${this.escapeHtml(record.name)}"
             >
           </div>
           <div class="text-left mb-2">
@@ -345,7 +342,7 @@ window.absensiCrudMethods = {
                     ${this.usiaOptions
                       .map(
                         (u) =>
-                          `<option value="${u}" ${record.kategori_usia === u ? "selected" : ""}>${u}</option>`,
+                          `<option value="${this.escapeHtml(u)}" ${record.kategori_usia === u ? "selected" : ""}>${this.escapeHtml(u)}</option>`,
                       )
                       .join("")}
                   </select>
@@ -719,7 +716,6 @@ window.absensiCrudMethods = {
       });
     }
 
-    // Mode lokal (tanpa Supabase)
     const resetAt = new Date().toISOString();
     const history = JSON.parse(localStorage.getItem("attendance_history_v1") || "[]");
 
