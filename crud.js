@@ -4,10 +4,16 @@ window.absensiCrudMethods = {
 
     if (!nameVal) return;
 
-    const kategoriUsia = this.canSetUsia() ? this.formSingle.kategori_usia || null : null;
+    const kategoriUsia = this.canSetUsia()
+      ? this.formSingle.kategori_usia || null
+      : null;
 
     if (this.isGenerusScoped() && !kategoriUsia) {
-      Swal.fire("Kategori usia wajib diisi", "Pilih kategori usia generus.", "warning");
+      Swal.fire(
+        "Kategori usia wajib diisi",
+        "Pilih kategori usia generus.",
+        "warning",
+      );
       return;
     }
 
@@ -32,17 +38,25 @@ window.absensiCrudMethods = {
     }
 
     const isExist = this.records.some(
-      (r) => r.name.toLowerCase() === nameVal.toLowerCase() && r.kelompok === group,
+      (r) =>
+        r.name.toLowerCase() === nameVal.toLowerCase() && r.kelompok === group,
     );
 
     if (isExist) {
-      Swal.fire("Nama Duplikat", `Nama "${nameVal}" sudah terdaftar!`, "warning");
+      Swal.fire(
+        "Nama Duplikat",
+        `Nama "${nameVal}" sudah terdaftar!`,
+        "warning",
+      );
       return;
     }
 
     const timeStr =
       this.formSingle.status === "Hadir"
-        ? new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+        ? new Date().toLocaleTimeString("id-ID", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })
         : "-";
 
     const newRecord = {
@@ -76,6 +90,7 @@ window.absensiCrudMethods = {
     }
 
     this.formSingle.name = "";
+    this.closeInputModal();
 
     Swal.fire({
       toast: true,
@@ -100,12 +115,17 @@ window.absensiCrudMethods = {
     }
 
     const defaultGender =
-      this.currentUser.role === "admin_perempuan" ? "Perempuan" : this.formSingle.gender;
+      this.currentUser.role === "admin_perempuan"
+        ? "Perempuan"
+        : this.formSingle.gender;
     const names = text
       .split("\n")
       .map((n) => n.trim())
       .filter((n) => n.length > 0);
-    const duplicates = this.findBulkDuplicateNames(names, this.getCurrentGroup());
+    const duplicates = this.findBulkDuplicateNames(
+      names,
+      this.getCurrentGroup(),
+    );
 
     if (duplicates.length > 0) {
       this.bulkItems = [];
@@ -154,7 +174,10 @@ window.absensiCrudMethods = {
   async saveBulkAttendance() {
     if (this.bulkItems.length === 0) return;
 
-    if (this.isGenerusScoped() && this.bulkItems.some((i) => !i.kategori_usia)) {
+    if (
+      this.isGenerusScoped() &&
+      this.bulkItems.some((i) => !i.kategori_usia)
+    ) {
       Swal.fire(
         "Kategori usia wajib diisi",
         "Lengkapi kategori usia semua nama.",
@@ -235,6 +258,7 @@ window.absensiCrudMethods = {
 
     this.bulkText = "";
     this.bulkItems = [];
+    this.closeInputModal();
 
     Swal.fire({
       toast: true,
@@ -284,6 +308,8 @@ window.absensiCrudMethods = {
       this.saveLocalFallback();
     }
 
+    this.closeInputModal();
+
     Swal.fire({
       toast: true,
       position: "top-end",
@@ -294,7 +320,9 @@ window.absensiCrudMethods = {
     });
   },
   async editRecord(record) {
-    if (!this.canUserModify(record.gender, record.kelompok, record.kategori_usia)) {
+    if (
+      !this.canUserModify(record.gender, record.kelompok, record.kategori_usia)
+    ) {
       Swal.fire(
         "Akses Ditolak",
         `Anda tidak diizinkan mengubah data ${record.gender}!`,
@@ -385,7 +413,8 @@ window.absensiCrudMethods = {
           (item) =>
             String(item.id) !== String(record.id) &&
             item.kelompok === record.kelompok &&
-            item.name.trim().toLocaleLowerCase() === newName.toLocaleLowerCase(),
+            item.name.trim().toLocaleLowerCase() ===
+              newName.toLocaleLowerCase(),
         );
 
         if (duplicate) {
@@ -404,7 +433,10 @@ window.absensiCrudMethods = {
     const { newName, newGender, newStatus, newUsia } = result.value;
     const timeStr =
       newStatus === "Hadir" && record.source === "single" && record.time === "-"
-        ? new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+        ? new Date().toLocaleTimeString("id-ID", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })
         : newStatus === "Hadir" && record.source === "single"
           ? record.time
           : "-";
@@ -440,7 +472,9 @@ window.absensiCrudMethods = {
     Swal.fire("Berhasil", "Data diperbarui!", "success");
   },
   async deleteRecord(record) {
-    if (!this.canUserModify(record.gender, record.kelompok, record.kategori_usia)) {
+    if (
+      !this.canUserModify(record.gender, record.kelompok, record.kategori_usia)
+    ) {
       Swal.fire(
         "Akses Ditolak",
         `Anda tidak diizinkan menghapus data ${record.gender}!`,
@@ -482,8 +516,12 @@ window.absensiCrudMethods = {
       }
     }
 
-    this.records = this.records.filter((r) => String(r.id) !== String(record.id));
-    this.selectedIds = this.selectedIds.filter((id) => String(id) !== String(record.id));
+    this.records = this.records.filter(
+      (r) => String(r.id) !== String(record.id),
+    );
+    this.selectedIds = this.selectedIds.filter(
+      (id) => String(id) !== String(record.id),
+    );
     this.saveLocalFallback();
     Swal.fire("Terhapus!", "Data berhasil dihapus.", "success");
   },
@@ -514,7 +552,10 @@ window.absensiCrudMethods = {
     );
 
     for (const record of recordsToUpdate) {
-      const updatedTime = this.resolveAttendanceTime(record, this.bulkTableStatus);
+      const updatedTime = this.resolveAttendanceTime(
+        record,
+        this.bulkTableStatus,
+      );
 
       if (this.isSupabaseConnected) {
         const { data, error } = await this.supabaseClient
@@ -573,7 +614,9 @@ window.absensiCrudMethods = {
 
       if (error) return this.showSupabaseError(error);
 
-      const deletedIds = new Set((deletedRows || []).map((row) => String(row.id)));
+      const deletedIds = new Set(
+        (deletedRows || []).map((row) => String(row.id)),
+      );
 
       if (deletedIds.size === 0) {
         await this.fetchDataFromSupabase();
@@ -585,8 +628,12 @@ window.absensiCrudMethods = {
         return;
       }
 
-      this.records = this.records.filter((record) => !deletedIds.has(String(record.id)));
-      this.selectedIds = this.selectedIds.filter((id) => !deletedIds.has(String(id)));
+      this.records = this.records.filter(
+        (record) => !deletedIds.has(String(record.id)),
+      );
+      this.selectedIds = this.selectedIds.filter(
+        (id) => !deletedIds.has(String(id)),
+      );
       this.saveLocalFallback();
 
       if (deletedIds.size < requestedIds.length) {
@@ -630,11 +677,21 @@ window.absensiCrudMethods = {
 
       if (error) return this.showSupabaseError(error);
 
-      const deletedIds = new Set((deletedRows || []).map((row) => String(row.id)));
-      this.records = this.records.filter((record) => !deletedIds.has(String(record.id)));
-      this.selectedIds = this.selectedIds.filter((id) => !deletedIds.has(String(id)));
+      const deletedIds = new Set(
+        (deletedRows || []).map((row) => String(row.id)),
+      );
+      this.records = this.records.filter(
+        (record) => !deletedIds.has(String(record.id)),
+      );
+      this.selectedIds = this.selectedIds.filter(
+        (id) => !deletedIds.has(String(id)),
+      );
       this.saveLocalFallback();
-      Swal.fire("Bersih!", `${deletedIds.size} data absensi dihapus.`, "success");
+      Swal.fire(
+        "Bersih!",
+        `${deletedIds.size} data absensi dihapus.`,
+        "success",
+      );
 
       return;
     }
@@ -650,20 +707,29 @@ window.absensiCrudMethods = {
       this.loadLocalFallback();
     }
 
-    const existingIds = new Set(this.records.map((record) => String(record.id)));
-    this.selectedIds = this.selectedIds.filter((id) => existingIds.has(String(id)));
+    const existingIds = new Set(
+      this.records.map((record) => String(record.id)),
+    );
+    this.selectedIds = this.selectedIds.filter((id) =>
+      existingIds.has(String(id)),
+    );
   },
   async resetAttendanceStatus() {
     const group = this.getCurrentGroup();
 
     if (!group) {
-      Swal.fire("Kelompok wajib diisi", "Isi kelompok sebelum reset absensi.", "warning");
+      Swal.fire(
+        "Kelompok wajib diisi",
+        "Isi kelompok sebelum reset absensi.",
+        "warning",
+      );
       return;
     }
 
     const targets = this.records.filter(
       (r) =>
-        r.kelompok === group && this.canUserModify(r.gender, r.kelompok, r.kategori_usia),
+        r.kelompok === group &&
+        this.canUserModify(r.gender, r.kelompok, r.kategori_usia),
     );
 
     if (targets.length === 0) {
@@ -717,7 +783,9 @@ window.absensiCrudMethods = {
     }
 
     const resetAt = new Date().toISOString();
-    const history = JSON.parse(localStorage.getItem("attendance_history_v1") || "[]");
+    const history = JSON.parse(
+      localStorage.getItem("attendance_history_v1") || "[]",
+    );
 
     targets.forEach((r) => {
       history.push({
@@ -732,7 +800,7 @@ window.absensiCrudMethods = {
         source: r.source,
         reset_by: this.currentUser.email,
         reset_at: resetAt,
-        kategori_usia: r.kategori_usia ?? null
+        kategori_usia: r.kategori_usia ?? null,
       });
       r.status = "Tidak Hadir";
       r.time = "-";
@@ -754,10 +822,15 @@ window.absensiCrudMethods = {
     if (status !== "Hadir" || record.source !== "single") return "-";
     if (record.time !== "-") return record.time;
 
-    return new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    return new Date().toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   },
   async setRecordStatus(record, status) {
-    if (!this.canSetStatus(record.gender, record.kelompok, record.kategori_usia)) {
+    if (
+      !this.canSetStatus(record.gender, record.kelompok, record.kategori_usia)
+    ) {
       Swal.fire(
         "Akses Ditolak",
         "Anda tidak diizinkan mengubah kehadiran data ini!",
