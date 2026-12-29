@@ -61,9 +61,7 @@ function absensiApp() {
     isSupabaseConnected: true,
     showConfigModal: false,
     configSupabaseUrl:
-      runtimeConfig.supabaseUrl ||
-      localStorage.getItem("supabase_url") ||
-      "",
+      runtimeConfig.supabaseUrl || localStorage.getItem("supabase_url") || "",
     configSupabaseKey:
       runtimeConfig.supabaseAnonKey ||
       localStorage.getItem("supabase_key") ||
@@ -494,13 +492,17 @@ function absensiApp() {
     },
 
     escapeHtml(value) {
-      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      })[char]);
+      return String(value ?? "").replace(
+        /[&<>"']/g,
+        (char) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[char],
+      );
     },
 
     get currentDateDisplay() {
