@@ -22,7 +22,11 @@ Aplikasi ini menggunakan HTML5, vanilla JavaScript, Alpine.js, Tailwind CSS yang
 2. Salin `.env.example` menjadi `.env` dan isi `SUPABASE_URL` serta `SUPABASE_ANON_KEY` jika menggunakan Supabase.
 3. Jalankan `pnpm build` untuk membuat aset produksi di `vendors`.
 4. Jalankan development server dengan `pnpm dev`.
-5. Deploy static files termasuk hasil build di `vendors`. File `.env` dan `node_modules` tidak perlu di-deploy; `vendors/config.js` di-generate saat build.
+5. Untuk production, workflow `.github/workflows/build.yml` akan build dan deploy ke GitHub Pages setiap push ke `master`.
+
+## GitHub Pages
+
+Atur **Settings → Pages → Build and deployment → Source → GitHub Actions**. Tambahkan repository secrets `SUPABASE_URL` dan `SUPABASE_ANON_KEY`. Workflow akan generate `vendors/config.js` dan deploy folder `dist`; jangan gunakan service-role key.
 
 ## Catatan Penting
 
