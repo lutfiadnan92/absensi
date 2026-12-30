@@ -1,16 +1,16 @@
 const APP_NAME = "absensi";
-const CACHE_VERSION = `${APP_NAME}_v1.0.2`;
+const CACHE_VERSION = `${APP_NAME}_v1.0.3`;
 
 const APP_SHELL = [
   "./",
-  "./absensi.js",
-  "./crud.js",
-  "./login.js",
-  "./login-component.js",
-  "./login-component.txt",
-  "./export.js",
+  "./src/absensi.js",
+  "./src/crud.js",
+  "./src/login.js",
+  "./src/login-component/login-component.js",
+  "./src/login-component/login-component.txt",
+  "./src/export.js",
   "./index.html",
-  "./style.css",
+  "./src/style.css",
   "./vendors/tailwind.css",
   "./vendors/config.js",
   "./vendors/supabase.js",

@@ -5,7 +5,7 @@ document.addEventListener("alpine:init", () => {
     showPassword: false,
     async init() {
       try {
-        const response = await fetch("./login-component.txt");
+        const response = await fetch("./src/login-component/login-component.txt");
 
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
