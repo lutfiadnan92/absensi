@@ -24,6 +24,10 @@ Aplikasi ini menggunakan HTML5, vanilla JavaScript, Alpine.js, Tailwind CSS yang
 4. Jalankan development server dengan `pnpm dev`.
 5. Untuk production, workflow `.github/workflows/build.yml` akan build dan deploy ke GitHub Pages setiap push ke `master`.
 
+## Struktur Source
+
+File aplikasi berada di `src/`, dengan komponen login di `src/login-component/`. `index.html`, `sw.js`, dan `manifest.json` tetap di root.
+
 ## GitHub Pages
 
 Atur **Settings → Pages → Build and deployment → Source → GitHub Actions**. Tambahkan repository secrets `SUPABASE_URL` dan `SUPABASE_ANON_KEY`. Workflow akan generate `vendors/config.js` dan deploy folder `dist`; jangan gunakan service-role key.

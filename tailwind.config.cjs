@@ -1,12 +1,12 @@
 module.exports = {
   content: [
     "./index.html",
-    "./login-component.txt",
-    "./absensi.js",
-    "./crud.js",
-    "./export.js",
-    "./login.js",
-    "./login-component.js",
+    "./src/login-component/login-component.txt",
+    "./src/absensi.js",
+    "./src/crud.js",
+    "./src/export.js",
+    "./src/login.js",
+    "./src/login-component/login-component.js",
   ],
   theme: {
     extend: {},

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#2563eb" />
+    <meta name="theme-color" content="#2158e1" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="mobile-web-app-title" content="Absensi" />
@@ -21,7 +21,7 @@
       rel="stylesheet"
     />
     <script defer src="./vendors/alpine.min.js?v=3.17.6"></script>
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body
     class="antialiased text-slate-800 min-h-screen flex flex-col justify-between bg-blue-50 p-0 sm:p-6"
@@ -1878,6 +1878,7 @@
             <input
               type="text"
               x-model="jenisSambung"
+              @input="saveJenisSambung()"
               placeholder="Contoh: Pengajian Rutin, Sesi Pagi..."
               class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-white"
             />
@@ -1912,7 +1913,7 @@
           </div>
           <button
             type="button"
-            @click="showSessionModal = false"
+            @click="saveJenisSambung(); showSessionModal = false"
             class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-sm transition"
           >
             Selesai
@@ -1921,10 +1922,10 @@
       </div>
     </div>
 
-    <script src="./login-component.js?v=BUILD_SHA"></script>
-    <script src="./login.js?v=BUILD_SHA"></script>
-    <script src="./crud.js?v=BUILD_SHA"></script>
-    <script src="./export.js?v=BUILD_SHA"></script>
-    <script src="./absensi.js?v=BUILD_SHA"></script>
+    <script src="./src/login-component/login-component.js?v=BUILD_SHA"></script>
+    <script src="./src/login.js?v=BUILD_SHA"></script>
+    <script src="./src/crud.js?v=BUILD_SHA"></script>
+    <script src="./src/export.js?v=BUILD_SHA"></script>
+    <script src="./src/absensi.js?v=BUILD_SHA"></script>
   </body>
 </html>

@@ -51,8 +51,8 @@ jobs:
         run: |
           rm -rf dist
           mkdir -p dist
-          cp index.html manifest.json style.css absensi.js crud.js export.js login.js login-component.js login-component.txt sw.js dist/
-          cp -R vendors icon dist/
+          cp index.html manifest.json sw.js dist/
+          cp -R src vendors icon dist/
           sed -i "s/BUILD_SHA/${{ github.sha }}/g" dist/index.html
 
       - name: Configure GitHub Pages

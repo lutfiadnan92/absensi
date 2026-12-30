@@ -69,7 +69,8 @@ function absensiApp() {
 
     records: [],
     materi: { quran: "", hadits: "", nasehat: "" },
-    jenisSambung: "Pengajian Rutin",
+    jenisSambung:
+      localStorage.getItem("jenis_sambung") || "Pengajian Rutin",
     selectedDate: new Date().toLocaleDateString("sv-SE"),
     isLoadingAttendance: false,
 
@@ -101,6 +102,10 @@ function absensiApp() {
     initApp() {
       this.initInstallPrompt();
       this.initSupabase();
+    },
+
+    saveJenisSambung() {
+      localStorage.setItem("jenis_sambung", this.jenisSambung.trim());
     },
 
     initInstallPrompt() {
